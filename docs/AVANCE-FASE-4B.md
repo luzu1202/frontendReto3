@@ -41,7 +41,7 @@ El contrato de autenticación usa POST para `/api/auth/register`, `/api/auth/log
 - `npm run lint`: salida 0.
 - `npm test`: salida 0, 44 de 44 pruebas aprobadas en Chrome, sin omisiones. Se conservaron las 43 anteriores, se amplió la cobertura de comprobantes y del borrador de caja, y se añadió una prueba de navegación y filtros para las cinco áreas ERP.
 - Evidencias en [evidencias-fase-4B](evidencias-fase-4B/): ingreso y catálogo en escritorio, registro móvil y cuenta con pedidos de demostración. Caja y administración de demostración se verificaron en escritorio (1280 px) y móvil (390 px), con solicitudes de API bloqueadas. Las nuevas capturas se identifican como `caja-*` y `admin-*`. Las capturas de formularios no muestran secretos. `08-cuenta-local.png` y `09-cuenta-local-movil.png` corresponden a la cuenta de cliente real de prueba.
-- Git: Fase 4A consolidada en `69ae6ec`. La autenticación local se consolidó en `3b9b7ec`. Las vistas, pruebas y evidencias verificadas se incluyen en el commit local `feat: advance isolated ERP workspaces`. La captura preexistente `08-rbac-desarrollo.png` se conserva sin incorporar, al no haberse revisado en esta ejecución. Sin push ni despliegue.
+- Git: Fase 4A consolidada en `69ae6ec`. La autenticación local se consolidó en `3b9b7ec`. Las vistas, pruebas y evidencias verificadas se incluyen en el commit local `feat: advance isolated ERP workspaces`. La captura preexistente `08-rbac-desarrollo.png` se revisó durante la ampliación e incorpora la pantalla de acceso denegado sin datos de autenticación. Sin push ni despliegue.
 
 ## Próximas integraciones
 
@@ -73,3 +73,67 @@ Autorizar solamente las lecturas siguientes en el backend local de desarrollo. U
 | GET `/api/admin/ventas/turnos`   | JWT, erpAdmin y tableAccess('turno_caja'). Turnos del empleado de ventas autenticado.                            |
 
 Las operaciones de edición de perfil y direcciones, creación de pedidos, venta, cobro, facturación y turnos requieren aprobación posterior. Para las Fases 7 a 11 queda pendiente adaptar los cuerpos REST, añadir formularios de negocio, validaciones y pruebas por operación. Las consultas de demostración cubren órdenes y proveedores, Kardex y productos terminados, asistencias y períodos de nómina, plan de cuentas y libro diario, usuarios y sesiones.
+
+## Ampliación de lecturas locales
+
+Se reutiliza el servicio de sesión y se incorpora una vista común para consultas de cuenta, caja y administración. Los datos de desarrollo se solicitan al backend loopback 3001. Los fixtures siguen disponibles en su modo dedicado. La vista proyecta campos explícitos, aplica el ámbito por rol y ACL, pagina con el contrato del controlador y muestra carga, vacío, acceso denegado o error recuperable. Las búsquedas de las listas sin búsqueda REST se aplican a la página cargada.
+
+El sondeo GET anónimo corroboró la barrera de autenticación de las rutas candidatas. La lista del frontend contiene solo las rutas conectadas a vistas, con parámetros de consulta específicos. Los registros de sesiones de seguridad siguen excluidos. Su controlador ejecuta `expireSessions(filters)` y puede escribir aunque la ruta sea GET. Las variantes de libros y estados financieros probadas no quedaron verificadas como habilitadas.
+
+| Fase | Lecturas conectadas en desarrollo                             | Operaciones simuladas o pendientes                                                                      |
+| ---- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 5    | Perfil, direcciones propias, pedidos y comprobantes internos  | Edición de perfil y direcciones, compra y pago                                                          |
+| 6    | Turnos, opciones de productos y pedidos paginados con filtros | Borrador de venta en fixtures. Venta, cobro y cierre pendientes de autorización.                        |
+| 7    | Órdenes, proveedores e insumos de compra                      | Alta, actualización y recepción pendientes                                                              |
+| 8    | Kardex, productos terminados y lotes                          | Producción, mermas y ajustes pendientes                                                                 |
+| 9    | Personal, asistencia, períodos y roles de pago                | Alta, novedades y procesamiento de nómina pendientes                                                    |
+| 10   | Plan de cuentas y períodos contables                          | Asientos, libros, estados y operaciones financieras pendientes                                          |
+| 11   | Usuarios y permisos para SUPER_ADMIN                          | Verificación positiva pendiente de cuenta autorizada. Cambios de usuarios, roles y sesiones pendientes. |
+
+### Ampliaciones de escritura para revisión del supervisor
+
+Rutas relativas a `/api`. Mantener la lista de escrituras actuales limitada a autenticación hasta aprobar un guion por módulo. Para cada escritura se requieren registros de prueba identificables, comprobación de consecuencias y un criterio de cierre. Los permisos de servidor y la ACL se validan en la cuenta que ejecuta el flujo.
+
+| Módulo                  | Método, ruta y permiso                                                                                                                                                                                                                                | Efecto, dependencias y datos de prueba                                                                                                                                |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cuenta y pedidos        | PUT `/mi-perfil`; POST `/mi-perfil/direcciones`; PUT `/mi-perfil/direcciones/:address` con cliente propietario. POST `/pedidos` con las guardas de checkout.                                                                                          | Actualiza usuario y dirección. La compra crea pedido y líneas, y puede reservar stock. Cliente QA, zonas, producto y dirección sintéticos.                            |
+| Caja                    | POST `/admin/ventas/turnos` y PATCH `/admin/ventas/turnos/:id/cerrar` con acceso a turno_caja. POST `/admin/ventas/pedidos` y PATCH `/admin/ventas/pedidos/:id/estado` con acceso a pedido. POST `/admin/ventas/pedidos/:id/pagos` con acceso a pago. | Abre y cierra turnos o crea pedidos y cobros. Caja, empleado, turno, medios de pago locales de prueba y stock reservable. Sin cobro externo.                          |
+| Compras                 | POST `/admin/compras/ordenes`; PUT `/admin/compras/ordenes/:id`; PATCH `/admin/compras/ordenes/:id/estado`; POST `/admin/compras/ordenes/:id/recepcion`. ADMIN_COMPRAS con acceso a orden_compra.                                                     | Cambia orden y detalle. La recepción puede ingresar existencias, lotes, Kardex y obligaciones. Proveedor, insumo, presentación, bodega y orden QA.                    |
+| Inventario y producción | POST `/admin/inventario/ajustes` con acceso a stock_insumo; POST `/admin/inventario/mermas` con acceso a merma; POST `/admin/inventario/terminados/producir` y `/admin/inventario/terminados/merma` con acceso a receta.                              | Afecta existencias y movimiento de lotes. Insumos con lote vigente, bodega, receta activa y lotes QA separados.                                                       |
+| Talento y nómina        | POST `/admin/talento/:section`, PUT `/admin/talento/:section/:id`, POST `/admin/nomina/novedades`, PATCH `/admin/nomina/novedades/:id/anular` y POST `/admin/nomina/periodos`. ADMIN_TALENTO_HUMANO o SUPER_ADMIN.                                    | Actualiza registros de personal y novedades, crea o cambia períodos. Empleado, contrato, jornada y período local identificados para prueba.                           |
+| Contabilidad y finanzas | POST `/admin/contabilidad/asientos`, PUT `/admin/contabilidad/asientos/:id`, POST `/admin/contabilidad/asientos/:id/:action` y POST `/admin/contabilidad/periodos`. ADMIN_CONTABILIDAD o SUPER_ADMIN.                                                 | Asientos y detalle de partida doble, cambios de estado y períodos. Cuentas auxiliares, período abierto y asientos QA. Reversiones financieras requieren guion propio. |
+| Seguridad               | POST `/admin/seguridad/usuarios`; PUT `/admin/seguridad/usuarios/:id`, `/admin/seguridad/roles/:id` y `/admin/seguridad/permisos/:id`; POST `/admin/seguridad/sesiones/:id/revocar`. SUPER_ADMIN.                                                     | Modifica identidades, permisos y sesiones, con posible revocación por trigger. Usar exclusivamente identidades y roles de prueba autorizados.                         |
+
+### Validación con las cuentas locales
+
+| ID de prueba | Rol                  | Consultas HTTP 200                              |
+| ------------ | -------------------- | ----------------------------------------------- |
+| 14           | ADMIN_TALENTO_HUMANO | Personal, asistencia, períodos y roles de pago  |
+| 16           | ADMIN_COMPRAS        | Órdenes y opciones de compras                   |
+| 18           | ADMIN_VENTAS         | Turnos, pedidos y opciones de ventas            |
+| 19           | EMPLEADO_VENTAS      | Turnos, pedidos y opciones de ventas            |
+| 20           | ADMIN_INVENTARIO     | Kardex y productos terminados                   |
+| 22           | ADMIN_CONTABILIDAD   | Cuentas y períodos contables                    |
+| 29           | CLIENTE              | Perfil, pedidos propios y comprobantes internos |
+
+Las siete cuentas aprobaron login, JWT vigente, `auth/me`, restauración tras recarga, rechazo HTTP 403 de una consulta de otro módulo, rechazo de una ruta de otro rol y logout HTTP 204. En cada caso, el JWT presentado tras cerrar sesión recibió HTTP 401. La primera ronda de diagnóstico alcanzó el límite de autenticación HTTP 429 y se respetó su ventana. Las sesiones de intentos incompletos quedaron sujetas a la caducidad normal. Las credenciales de prueba se leyeron de un archivo externo y no se incorporaron a los artefactos.
+
+La cuenta CLIENTE 29 devolvió HTTP 200 para perfil, pedidos propios y comprobantes internos. La consulta de compras recibió HTTP 403 y la ruta Caja redirigió a acceso denegado. El diseño de cuenta se verificó también con respuestas interceptadas en ambos tamaños de pantalla. Seguridad requiere una sesión autorizada SUPER_ADMIN y esa cuenta permanece intacta. Las evidencias de cuenta, compras y caja con respuestas reales ocultan las filas; las de contratos interceptados incluyen solo datos sintéticos. Ambas verificaciones incluyen escritorio y móvil.
+
+El inventario verificado cubre 16 rutas GET distintas, 13 con personal y tres con cliente. El transporte contiene además dos lecturas de seguridad pendientes de prueba positiva. Los backends de 3000 y 3001 y el frontend de 4200 respondieron HTTP 200. No se hicieron solicitudes a Render ni escrituras comerciales. El backend y la infraestructura no se modificaron.
+
+### Lecturas para la siguiente iteración
+
+El sondeo anónimo también obtuvo HTTP 401 en las rutas siguientes. Ese resultado confirma que se alcanza una guarda de autenticación. Para incorporarlas todavía hay que verificar los campos, filtros, guardas y efectos del controlador con el rol correspondiente.
+
+| Área       | GET observados por integrar                                                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Compras    | `/admin/compras/bodegas`, `/admin/compras/reportes`, `/admin/compras/finanzas/opciones`, `/admin/compras/cuentas`                                                                                                                    |
+| Inventario | `/admin/inventario/resumen`, `/admin/inventario/reportes`, `/admin/inventario/presentaciones`, `/admin/inventario/reservas`, `/admin/inventario/fraccionamientos`, `/admin/inventario/ajustes`, `/admin/inventario/config-productos` |
+| Nómina     | `/admin/nomina/novedades`                                                                                                                                                                                                            |
+| Finanzas   | `/admin/contabilidad/operaciones/opciones`                                                                                                                                                                                           |
+| Seguridad  | `/admin/seguridad/opciones` y `/admin/seguridad/actividad`. `/admin/seguridad/sesiones` requiere una decisión separada por la expiración que ejecuta su controlador.                                                                 |
+
+### Resultado de entrega
+
+`npm run build`, `npm run lint` y `npm test` finalizaron con código 0 en ese orden. Aprobaron 47 de 47 pruebas, con las 44 anteriores y tres nuevas sobre alcance de transporte, proyección de respuestas y recuperación y paginación sin duplicar consultas. Se conserva la advertencia del tamaño del bundle. Las evidencias están en [evidencias-integracion-local](evidencias-integracion-local/). El commit de código es `a93f61f`. El informe y las evidencias se guardaron en un commit local separado.
