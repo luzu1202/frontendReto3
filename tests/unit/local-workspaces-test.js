@@ -28,7 +28,7 @@ module('Local workspace reads', function (hooks) {
     });
     for (const [path, options] of [
       ['/mi-perfil', {}],
-      ['/mi-perfil', { token: 'fixture', method: 'PUT' }],
+      ['/mi-perfil', { token: 'fixture', method: 'DELETE' }],
       ['/admin/compras/ordenes', { token: 'fixture', query: { exportar: 1 } }],
       ['/admin/seguridad/sesiones', { token: 'fixture' }],
     ])

@@ -1,2 +1,3 @@
+import CheckoutLocal from '../components/checkout-local';
 import ShoppingCart from '../components/shopping-cart';
-<template><ShoppingCart /></template>
+<template><ShoppingCart /><CheckoutLocal /></template>

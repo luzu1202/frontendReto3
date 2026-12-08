@@ -5,6 +5,7 @@ import {
   LOCAL_READONLY_ORIGIN,
   LOCAL_DEVELOPMENT_ORIGIN,
 } from '../utils/api-config';
+import { commercialAccess } from '../utils/commercial-operations';
 import { workspaceReads } from '../utils/local-workspaces';
 import { fixtureResponse } from '../utils/api-fixtures';
 
@@ -141,12 +142,15 @@ export default class ApiService extends Service {
     const url = endpointUrl(base, path, query);
     const endpoint = method + ' ' + path;
     const workspaceQuery = workspaceReads.get(endpoint);
+    const access = commercialAccess(method, path);
     const permitted = development
       ? url.origin === LOCAL_DEVELOPMENT_ORIGIN &&
-        (workspaceQuery
-          ? Boolean(token)
-          : DEVELOPMENT_ENDPOINTS.has(endpoint) &&
-            Boolean(token) === PRIVATE_AUTH_ENDPOINTS.has(endpoint))
+        (access
+          ? Boolean(token) === (access === 'private')
+          : workspaceQuery
+            ? Boolean(token)
+            : DEVELOPMENT_ENDPOINTS.has(endpoint) &&
+              Boolean(token) === PRIVATE_AUTH_ENDPOINTS.has(endpoint))
       : url.origin === LOCAL_READONLY_ORIGIN &&
         LOCAL_READONLY_ENDPOINTS.has(endpoint) &&
         !token;
