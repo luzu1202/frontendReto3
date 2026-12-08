@@ -1,12 +1,7 @@
 import { pageTitle } from 'ember-page-title';
-import { WelcomePage } from 'ember-welcome-page';
+import BrasaShell from '../components/brasa-shell';
 
 <template>
-  {{pageTitle "FrontendReto3"}}
-
-  {{outlet}}
-
-  {{! The following component displays Ember's default welcome message. }}
-  <WelcomePage @extension="gjs" />
-  {{! Feel free to remove this! }}
+  {{pageTitle "Brasa Urbana"}}
+  <BrasaShell>{{outlet}}</BrasaShell>
 </template>

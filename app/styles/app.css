@@ -1,1 +1,538 @@
-/* Ember supports plain CSS out of the box. More info: https://cli.emberjs.com/release/advanced-use/stylesheets/ */
+:root {
+  --ink: #252321;
+  --paper: #f7f4ef;
+  --white: #fffdf9;
+  --accent: #a8381f;
+  --accent-dark: #8f2c17;
+  --muted: #625c55;
+  --line: #d8cfc4;
+  --heading: "Space Grotesk", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 1rem/1.55 var(--body);
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  line-height: 1.1;
+  margin: 0 0 0.7rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #ab5916;
+  outline-offset: 4px;
+}
+
+.storefront,
+.portal {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.portal {
+  --paper: #211e1a;
+  --white: #2e2821;
+  --ink: #fff5e5;
+  --muted: #e0c9ae;
+  --line: #6f5540;
+
+  color: var(--ink);
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: 0;
+  transform: translateY(-140%);
+  padding: 0.65rem;
+  color: #252321;
+  background: #f5c54b;
+  z-index: 1;
+}
+
+.skip:focus {
+  transform: translateY(0);
+}
+
+.site-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+
+.bar,
+.main-content {
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  font: 600 1.15rem var(--heading);
+}
+
+.brand-mark {
+  background: #f5c54b;
+  color: #252321;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.55rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.15rem;
+}
+
+nav a {
+  padding-block: 0.35rem;
+  text-underline-offset: 0.25em;
+}
+
+nav a.active {
+  text-decoration-thickness: 0.18em;
+}
+
+.main-content {
+  flex: 1;
+  padding-block: clamp(2rem, 7vw, 5.5rem);
+}
+
+.site-footer {
+  padding: 1.2rem;
+  text-align: center;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(1.25rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.7rem, 7vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+
+.hero h1 em {
+  display: block;
+  color: var(--accent);
+  font-style: normal;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 1.12rem;
+}
+
+.hero-photo {
+  overflow: hidden;
+  border-radius: 1.4rem;
+  background: #e9ddcd;
+}
+
+.hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.15;
+  object-fit: cover;
+}
+
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: var(--accent);
+  color: #fffdf9;
+  cursor: pointer;
+  font: 700 1rem var(--body);
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--accent-dark);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.panel {
+  width: min(100%, 52rem);
+  padding: clamp(1.15rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--white);
+}
+
+.auth-panel {
+  margin-inline: auto;
+  max-width: 33rem;
+}
+
+.auth-panel h1 {
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
+}
+
+.auth-panel form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #857566;
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.muted,
+.empty p {
+  color: var(--muted);
+}
+
+.alert,
+.demo,
+.empty {
+  padding: 0.8rem 1rem;
+  border-radius: 0.55rem;
+}
+
+.alert {
+  margin-block: 1rem;
+  background: #fce5db;
+  color: #702510;
+}
+
+.alert p,
+.loading,
+.empty p {
+  margin: 0;
+}
+
+.demo {
+  background: #f4eddb;
+}
+
+.empty {
+  border: 1px dashed var(--line);
+  margin-top: 1.5rem;
+}
+
+.empty h2 {
+  font-size: 1.2rem;
+}
+
+@media (width <= 42rem) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .bar,
+  .main-content {
+    width: min(100% - 1.5rem, 70rem);
+  }
+
+  nav {
+    gap: 0.25rem 0.8rem;
+  }
+}
+
+.shop-links,
+.shop-title,
+.menu-filters,
+.menu-card-footer,
+.cart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.shop-title,
+.menu-card-footer {
+  justify-content: space-between;
+}
+
+.shop-title {
+  margin-bottom: 1.25rem;
+}
+
+.shop-title h1,
+.shop-title h2 {
+  margin: 0;
+}
+
+.shop-section {
+  margin-block-start: clamp(2.5rem, 6vw, 5rem);
+  scroll-margin-block-start: 1rem;
+}
+
+.menu-search {
+  max-width: 26rem;
+  margin-bottom: 1rem;
+}
+
+.menu-filters {
+  gap: 0.45rem;
+}
+
+.menu-filters button,
+.cart-controls button,
+.cart-remove {
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.85rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-filters button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+.menu-announcement {
+  min-height: 1.55rem;
+  color: var(--muted);
+  margin-block: 0.75rem;
+}
+
+.menu-grid,
+.promotion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.menu-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.menu-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4/3;
+  background: #eee9e0;
+  color: var(--muted);
+}
+
+.menu-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.1rem;
+}
+
+.menu-card-body h3,
+.promotion-card h3 {
+  font: 700 1.35rem/1.2 var(--heading);
+  margin: 0;
+}
+
+.menu-category {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.menu-details summary {
+  cursor: pointer;
+  text-underline-offset: 0.18em;
+  text-decoration: underline;
+}
+
+.menu-details p {
+  color: var(--muted);
+  margin: 0.35rem 0 0;
+}
+
+.menu-card-footer {
+  margin-top: auto;
+  padding-top: 0.65rem;
+}
+
+.product-price {
+  font-size: 1.3rem;
+}
+
+.sold-out {
+  color: #702510;
+  background: #f9e7de;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.35rem;
+}
+
+.promotion-card {
+  background: #f5c54b;
+  color: #252321;
+  padding: 1.25rem;
+  border-radius: 1rem;
+}
+
+.promotion-card p {
+  margin: 0.4rem 0 0;
+}
+
+.cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cart-count {
+  background: #f5c54b;
+  color: #252321;
+  border-radius: 999px;
+  min-width: 1.65rem;
+  padding-inline: 0.28rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.cart-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  padding: 0.8rem;
+  border-radius: 0.8rem;
+  background: var(--white);
+}
+
+.cart-line h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.cart-line p {
+  margin: 0.25rem 0 0;
+}
+
+.cart-controls {
+  gap: 0.4rem;
+}
+
+.cart-controls button {
+  min-width: 2.75rem;
+  padding: 0.3rem;
+}
+
+.cart-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cart-total {
+  padding: 1.05rem;
+}
+
+.cart-total p {
+  margin: 0.65rem 0;
+}
+
+.cart-total p strong {
+  display: block;
+}
+
+@media (width <= 53rem) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (width <= 36rem) {
+  .cart-line {
+    grid-template-columns: 1fr auto;
+  }
+
+  .cart-line > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .cart-remove {
+    justify-self: start;
+  }
+}
