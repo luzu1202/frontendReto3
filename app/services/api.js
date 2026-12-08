@@ -5,6 +5,7 @@ import {
   LOCAL_READONLY_ORIGIN,
   LOCAL_DEVELOPMENT_ORIGIN,
 } from '../utils/api-config';
+import { workspaceReads } from '../utils/local-workspaces';
 import { fixtureResponse } from '../utils/api-fixtures';
 
 const METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
@@ -139,16 +140,23 @@ export default class ApiService extends Service {
     const { base, fixtures, development } = configuration;
     const url = endpointUrl(base, path, query);
     const endpoint = method + ' ' + path;
+    const workspaceQuery = workspaceReads.get(endpoint);
     const permitted = development
       ? url.origin === LOCAL_DEVELOPMENT_ORIGIN &&
-        DEVELOPMENT_ENDPOINTS.has(endpoint) &&
-        Boolean(token) === PRIVATE_AUTH_ENDPOINTS.has(endpoint)
+        (workspaceQuery
+          ? Boolean(token)
+          : DEVELOPMENT_ENDPOINTS.has(endpoint) &&
+            Boolean(token) === PRIVATE_AUTH_ENDPOINTS.has(endpoint))
       : url.origin === LOCAL_READONLY_ORIGIN &&
         LOCAL_READONLY_ENDPOINTS.has(endpoint) &&
         !token;
     if (
       url.origin !== new URL(base).origin ||
-      (!fixtures && (!permitted || url.search))
+      (!fixtures &&
+        (!permitted ||
+          [...url.searchParams.keys()].some(
+            (key) => !development || !workspaceQuery?.includes(key),
+          )))
     ) {
       throw new ApiError('Operación deshabilitada en este ambiente', {
         kind: 'configuration',

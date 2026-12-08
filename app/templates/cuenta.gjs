@@ -1,2 +1,6 @@
+import LocalWorkspace from '../components/local-workspace';
 import CustomerAccount from '../components/customer-account';
-<template><CustomerAccount /></template>
+<template>
+  <LocalWorkspace @area="cuenta" @title="Mi cuenta"><CustomerAccount
+    /></LocalWorkspace>
+</template>

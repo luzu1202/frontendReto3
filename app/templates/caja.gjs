@@ -1,2 +1,5 @@
+import LocalWorkspace from '../components/local-workspace';
 import CashierPreview from '../components/cashier-preview';
-<template><CashierPreview /></template>
+<template>
+  <LocalWorkspace @area="caja" @title="Caja"><CashierPreview /></LocalWorkspace>
+</template>

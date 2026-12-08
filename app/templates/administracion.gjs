@@ -1,3 +1,7 @@
+import LocalWorkspace from '../components/local-workspace';
 import ErpWorkspace from '../components/erp-workspace';
 
-<template><ErpWorkspace /></template>
+<template>
+  <LocalWorkspace @area="administracion" @title="Administración"><ErpWorkspace
+    /></LocalWorkspace>
+</template>

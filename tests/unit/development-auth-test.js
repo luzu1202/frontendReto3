@@ -56,7 +56,7 @@ module('Phase 4B local development', function (hooks) {
       ['/auth/login', { method: 'GET' }],
       ['/auth/register', { method: 'POST', token: 'fake' }],
       ['/pedidos', { method: 'POST', token: 'fake' }],
-      ['/admin/ventas/opciones', { token: 'fake' }],
+      ['/admin/ventas/opciones', {}],
       ['/productos', { query: { page: 1 } }],
       ['/auth/me', { method: 'DELETE', token: 'fake' }],
     ])
