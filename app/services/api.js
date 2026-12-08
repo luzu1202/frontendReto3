@@ -1,16 +1,19 @@
 /* global __BRASA_ISOLATED_TEST__ */
 import Service from '@ember/service';
-import { apiConfiguration } from '../utils/api-config';
+import { apiConfiguration, LOCAL_READONLY_ORIGIN } from '../utils/api-config';
 import { fixtureResponse } from '../utils/api-fixtures';
 
 const METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
-const PUBLIC_ENDPOINTS = new Set([
+const LOCAL_READONLY_ENDPOINTS = new Set([
   'GET /health',
-  'POST /auth/login',
-  'POST /auth/register',
   'GET /catalogos',
   'GET /productos',
   'GET /promociones/vigentes',
+]);
+const PUBLIC_ENDPOINTS = new Set([
+  ...LOCAL_READONLY_ENDPOINTS,
+  'POST /auth/login',
+  'POST /auth/register',
 ]);
 const RESPONSE_TYPES = new Set(['json', 'text', 'blob']);
 const MESSAGES = {
@@ -124,7 +127,11 @@ export default class ApiService extends Service {
     const url = endpointUrl(base, path, query);
     if (
       url.origin !== new URL(base).origin ||
-      (!fixtures && method !== 'GET')
+      (!fixtures &&
+        (url.origin !== LOCAL_READONLY_ORIGIN ||
+          !LOCAL_READONLY_ENDPOINTS.has(method + ' ' + path) ||
+          token ||
+          url.search))
     ) {
       throw new ApiError('Operación deshabilitada en este ambiente', {
         kind: 'configuration',

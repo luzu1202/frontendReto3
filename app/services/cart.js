@@ -1,12 +1,20 @@
 import Service, { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+import { apiConfiguration } from '../utils/api-config';
 
-const STORAGE_KEY = 'brasa_cart_v1';
+function storageKey() {
+  try {
+    if (apiConfiguration().fixtures) return 'brasa_cart_v1';
+  } catch {
+    // Keep demo data separate even when the local API is misconfigured.
+  }
+  return 'brasa_cart_local_v1';
+}
 const MAX_QUANTITY = 99;
 
-function restore() {
+function restore(key) {
   try {
-    const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '[]');
+    const raw = JSON.parse(window.localStorage.getItem(key) ?? '[]');
     if (!Array.isArray(raw)) return [];
     const entries = new Map();
     for (const item of raw) {
@@ -30,7 +38,8 @@ function restore() {
 
 export default class CartService extends Service {
   @service catalog;
-  @tracked entries = restore();
+  key = storageKey();
+  @tracked entries = restore(this.key);
 
   get count() {
     return this.entries.reduce((total, line) => total + line.quantity, 0);
@@ -59,7 +68,7 @@ export default class CartService extends Service {
   persistEntries(entries) {
     this.entries = entries;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      window.localStorage.setItem(this.key, JSON.stringify(entries));
     } catch {
       /* Keep the cart usable without browser storage. */
     }

@@ -14,7 +14,18 @@ export function searchText(value) {
     .toLocaleLowerCase('es-EC');
 }
 
-function imageUrl(value) {
+const LOCAL_PHOTOS = new Map([
+  ['la-urbana', 'la-urbana.jpg'],
+  ['doble-fuego', 'doble-fuego.jpg'],
+  ['papas-bravas', 'papas-bravas.jpg'],
+  ['alitas-8-piezas', 'alitas-8-piezas.jpg'],
+  ['gaseosa-fria', 'gaseosa-fria.jpg'],
+  ['milkshake-vainilla', 'milkshake-vainilla.jpg'],
+  ['combo-clasico', 'combo-clasico.jpg'],
+  ['plan-de-panas', 'plan-de-panas.jpg'],
+]);
+
+function imageUrl(value, slug) {
   if (typeof value !== 'string') return null;
   if (/^\/images\/[a-z0-9-]+\.(?:jpg|webp|png)$/i.test(value)) return value;
   try {
@@ -25,8 +36,10 @@ function imageUrl(value) {
       !url.password &&
       !url.port &&
       ['images.unsplash.com', 'images.pexels.com'].includes(url.hostname)
-    )
-      return url.href;
+    ) {
+      const localPhoto = LOCAL_PHOTOS.get(slug);
+      return localPhoto ? '/images/' + localPhoto : url.href;
+    }
   } catch {
     /* Invalid image URLs use the card fallback. */
   }
@@ -56,7 +69,7 @@ export function normalizeProduct(product) {
     category: product.categoria?.nombre || '',
     isCombo: product.tipo === 'COMBO',
     cents: Math.round(Number(price) * 100),
-    image: imageUrl(product.imagen_url),
+    image: imageUrl(product.imagen_url, product.slug),
     available: product.almacenable !== true || Number(product.stock) > 0,
   };
 }

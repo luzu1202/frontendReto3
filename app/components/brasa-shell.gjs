@@ -50,17 +50,20 @@ export default class BrasaShell extends Component {
             <LinkTo @route="index">Tienda</LinkTo>
             <LinkTo @route="carrito" class="cart-link">Carrito
               <span class="cart-count">{{this.cart.count}}</span></LinkTo>
-            {{#if this.session.active}}
-              {{#each this.permissions.links as |link|}}
-                <LinkTo @route={{link.route}}>{{link.label}}</LinkTo>
-              {{/each}}
-              {{#if this.session.passwordChangeRequired}}
-                <LinkTo @route="cambiar-clave">Cambiar contraseña</LinkTo>
+            {{#if this.session.demo}}
+              {{#if this.session.active}}
+                {{#each this.permissions.links as |link|}}
+                  <LinkTo @route={{link.route}}>{{link.label}}</LinkTo>
+                {{/each}}
+                {{#if this.session.passwordChangeRequired}}
+                  <LinkTo @route="cambiar-clave">Cambiar contraseña</LinkTo>
+                {{/if}}
+                <UiButton @type="button" {{on "click" this.logout}}>Cerrar
+                  sesión</UiButton>
+              {{else}}
+                <LinkTo @route="login">Iniciar sesión</LinkTo>
+                <LinkTo @route="registro">Crear cuenta</LinkTo>
               {{/if}}
-              <UiButton @type="button" {{on "click" this.logout}}>Cerrar sesión</UiButton>
-            {{else}}
-              <LinkTo @route="login">Iniciar sesión</LinkTo>
-              <LinkTo @route="registro">Crear cuenta</LinkTo>
             {{/if}}
           </nav>
         </div>

@@ -69,6 +69,7 @@ export default class SessionService extends Service {
   }
 
   async restore() {
+    if (!this.demo) return null;
     if (this.pendingRestore) return this.pendingRestore;
     if (this.state !== 'initial') return this.user;
     const token = storedToken();
