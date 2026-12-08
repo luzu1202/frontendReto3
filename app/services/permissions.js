@@ -33,6 +33,7 @@ const areas = {
 const actions = {
   'pedidos:consultar': ['cuenta', 'GET', '/pedidos/mis-pedidos'],
   'perfil:consultar': ['cuenta', 'GET', '/mi-perfil'],
+  'facturas:consultar': ['cuenta', 'GET', '/mis-facturas'],
   'caja:consultar': ['caja', 'GET', '/admin/ventas/opciones'],
   'erp:consultar': ['administracion', 'GET', '/admin/tablas'],
   'asistencia:consultar': ['empleado', 'GET', '/talento/mi-asistencia'],

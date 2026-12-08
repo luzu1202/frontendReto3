@@ -1,10 +1,3 @@
-import AreaPlaceholder from '../components/area-placeholder';
+import ErpWorkspace from '../components/erp-workspace';
 
-<template>
-  <AreaPlaceholder
-    @title="Administración"
-    @description="Portal ERP"
-    @emptyTitle="Módulos pendientes"
-    @emptyText="Aquí estarán Compras, Inventarios, Ventas, Talento Humano, Contabilidad y Seguridad."
-  />
-</template>
+<template><ErpWorkspace /></template>

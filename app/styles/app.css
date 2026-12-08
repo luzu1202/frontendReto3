@@ -536,3 +536,51 @@ nav a.active {
     justify-self: start;
   }
 }
+
+.workspace-section {
+  margin-block-start: 1.5rem;
+}
+
+.workspace-list {
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.workspace-section select {
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+
+.erp-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.erp-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.erp-table th,
+.erp-table td {
+  padding: 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.erp-table summary,
+.workspace-section summary {
+  cursor: pointer;
+}
