@@ -50,7 +50,7 @@ export default class BrasaShell extends Component {
             <LinkTo @route="index">Tienda</LinkTo>
             <LinkTo @route="carrito" class="cart-link">Carrito
               <span class="cart-count">{{this.cart.count}}</span></LinkTo>
-            {{#if this.session.demo}}
+            {{#if this.session.enabled}}
               {{#if this.session.active}}
                 {{#each this.permissions.links as |link|}}
                   <LinkTo @route={{link.route}}>{{link.label}}</LinkTo>

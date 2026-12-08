@@ -69,7 +69,7 @@ export default class AuthForm extends Component {
   }
 
   <template>
-    {{#if this.session.demo}}
+    {{#if this.session.enabled}}
       <section class="panel auth-panel">
         <h1>{{this.title}}</h1>
         {{#if this.login}}

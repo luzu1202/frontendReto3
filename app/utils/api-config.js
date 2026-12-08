@@ -1,6 +1,7 @@
 /* global __BRASA_ISOLATED_TEST__ */
 
 export const LOCAL_READONLY_ORIGIN = 'http://127.0.0.1:3000';
+export const LOCAL_DEVELOPMENT_ORIGIN = 'http://127.0.0.1:3001';
 
 const MODE =
   import.meta.env.VITE_BRASA_TRANSPORT ||
@@ -11,11 +12,14 @@ export function apiConfiguration() {
     return { base: 'https://brasa.example.invalid/api/', fixtures: true };
   }
 
-  if (MODE !== 'fetch') throw new Error('Transporte de API no reconocido');
+  const development = MODE === 'development';
+  if (!development && MODE !== 'fetch')
+    throw new Error('Transporte de API no reconocido');
 
   const base = new URL(import.meta.env.VITE_BRASA_API_URL || 'invalid');
   const valid =
-    base.origin === LOCAL_READONLY_ORIGIN &&
+    base.origin ===
+      (development ? LOCAL_DEVELOPMENT_ORIGIN : LOCAL_READONLY_ORIGIN) &&
     !base.username &&
     !base.password &&
     !base.search &&
@@ -29,5 +33,5 @@ export function apiConfiguration() {
   }
 
   base.pathname = '/api/';
-  return { base: base.href, fixtures: false };
+  return { base: base.href, fixtures: false, development };
 }

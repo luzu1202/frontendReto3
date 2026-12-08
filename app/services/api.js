@@ -1,6 +1,10 @@
 /* global __BRASA_ISOLATED_TEST__ */
 import Service from '@ember/service';
-import { apiConfiguration, LOCAL_READONLY_ORIGIN } from '../utils/api-config';
+import {
+  apiConfiguration,
+  LOCAL_READONLY_ORIGIN,
+  LOCAL_DEVELOPMENT_ORIGIN,
+} from '../utils/api-config';
 import { fixtureResponse } from '../utils/api-fixtures';
 
 const METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
@@ -14,6 +18,15 @@ const PUBLIC_ENDPOINTS = new Set([
   ...LOCAL_READONLY_ENDPOINTS,
   'POST /auth/login',
   'POST /auth/register',
+]);
+const PRIVATE_AUTH_ENDPOINTS = new Set([
+  'GET /auth/me',
+  'POST /auth/logout',
+  'POST /auth/cambiar-clave',
+]);
+const DEVELOPMENT_ENDPOINTS = new Set([
+  ...PUBLIC_ENDPOINTS,
+  ...PRIVATE_AUTH_ENDPOINTS,
 ]);
 const RESPONSE_TYPES = new Set(['json', 'text', 'blob']);
 const MESSAGES = {
@@ -123,15 +136,19 @@ export default class ApiService extends Service {
       );
     }
 
-    const { base, fixtures } = configuration;
+    const { base, fixtures, development } = configuration;
     const url = endpointUrl(base, path, query);
+    const endpoint = method + ' ' + path;
+    const permitted = development
+      ? url.origin === LOCAL_DEVELOPMENT_ORIGIN &&
+        DEVELOPMENT_ENDPOINTS.has(endpoint) &&
+        Boolean(token) === PRIVATE_AUTH_ENDPOINTS.has(endpoint)
+      : url.origin === LOCAL_READONLY_ORIGIN &&
+        LOCAL_READONLY_ENDPOINTS.has(endpoint) &&
+        !token;
     if (
       url.origin !== new URL(base).origin ||
-      (!fixtures &&
-        (url.origin !== LOCAL_READONLY_ORIGIN ||
-          !LOCAL_READONLY_ENDPOINTS.has(method + ' ' + path) ||
-          token ||
-          url.search))
+      (!fixtures && (!permitted || url.search))
     ) {
       throw new ApiError('Operación deshabilitada en este ambiente', {
         kind: 'configuration',

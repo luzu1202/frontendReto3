@@ -4,7 +4,9 @@ import { apiConfiguration } from '../utils/api-config';
 
 function storageKey() {
   try {
-    if (apiConfiguration().fixtures) return 'brasa_cart_v1';
+    const config = apiConfiguration();
+    if (config.fixtures) return 'brasa_cart_v1';
+    if (config.development) return 'brasa_cart_dev_v1';
   } catch {
     // Keep demo data separate even when the local API is misconfigured.
   }

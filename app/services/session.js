@@ -1,22 +1,40 @@
 import Service, { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 
-const KEY = 'brasa_token';
+const FIXTURE_KEY = 'brasa_token';
+const DEVELOPMENT_KEY = 'brasa_dev_token_v1';
+const EXPIRED = 'La sesión expiró o fue revocada.';
 
-function storedToken() {
+export function jwtExpiresAt(token) {
+  if (typeof token !== 'string' || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token))
+    return 0;
   try {
-    return window.sessionStorage.getItem(KEY);
+    const data = JSON.parse(
+      atob(token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')),
+    );
+    const deadline = data.exp * 1000;
+    return Number.isSafeInteger(data.exp) && Number.isSafeInteger(deadline)
+      ? deadline
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function storedToken(key) {
+  try {
+    return window.sessionStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function persist(token) {
+function persist(key, token) {
   try {
-    if (token) window.sessionStorage.setItem(KEY, token);
-    else window.sessionStorage.removeItem(KEY);
+    if (token) window.sessionStorage.setItem(key, token);
+    else window.sessionStorage.removeItem(key);
   } catch {
-    /* The session remains available in this tab's memory. */
+    /* Keep this tab usable without browser storage. */
   }
 }
 
@@ -29,16 +47,29 @@ export default class SessionService extends Service {
   @tracked notice = null;
   revision = 0;
   pendingRestore = null;
+  expiryTimer = null;
   destination = null;
 
-  get demo() {
+  get configuration() {
     try {
-      return this.api.configuration().fixtures;
+      return this.api.configuration();
     } catch {
-      return false;
+      return null;
     }
   }
 
+  get demo() {
+    return this.configuration?.fixtures === true;
+  }
+  get development() {
+    return this.configuration?.development === true;
+  }
+  get enabled() {
+    return this.demo || this.development;
+  }
+  get storageKey() {
+    return this.development ? DEVELOPMENT_KEY : FIXTURE_KEY;
+  }
   get active() {
     return Boolean(this.token && this.user);
   }
@@ -46,14 +77,21 @@ export default class SessionService extends Service {
     return Boolean(this.user?.cambio_clave);
   }
 
+  willDestroy() {
+    clearTimeout(this.expiryTimer);
+    super.willDestroy();
+  }
+
   clear(notice = null) {
     this.revision++;
+    clearTimeout(this.expiryTimer);
+    this.expiryTimer = null;
     this.token = null;
     this.user = null;
     this.restrictions = [];
     this.state = 'guest';
     this.notice = notice;
-    persist(null);
+    if (this.enabled) persist(this.storageKey, null);
   }
 
   apply(token, user) {
@@ -65,19 +103,38 @@ export default class SessionService extends Service {
       : [];
     this.state = 'authenticated';
     this.notice = null;
-    persist(token);
+    persist(this.storageKey, token);
+    if (this.development) this.scheduleExpiry(token);
+  }
+
+  scheduleExpiry(token) {
+    clearTimeout(this.expiryTimer);
+    const remaining = jwtExpiresAt(token) - Date.now();
+    if (remaining <= 0) {
+      this.clear(EXPIRED);
+      return;
+    }
+    this.expiryTimer = setTimeout(
+      () => {
+        if (this.token === token) this.scheduleExpiry(token);
+      },
+      Math.min(remaining, 2147483647),
+    );
   }
 
   async restore() {
-    if (!this.demo) return null;
+    if (!this.enabled) return null;
     if (this.pendingRestore) return this.pendingRestore;
     if (this.state !== 'initial') return this.user;
-    const token = storedToken();
+    const token = storedToken(this.storageKey);
     if (!token) {
       this.state = 'guest';
       return null;
     }
-
+    if (this.development && jwtExpiresAt(token) <= Date.now()) {
+      this.clear(EXPIRED);
+      return null;
+    }
     const revision = ++this.revision;
     this.state = 'checking';
     this.pendingRestore = this.api
@@ -87,12 +144,13 @@ export default class SessionService extends Service {
         return this.user;
       })
       .catch((error) => {
-        if (revision === this.revision)
-          this.clear(
-            error.status === 401
-              ? 'La sesión expiró o fue revocada.'
-              : error.message,
-          );
+        if (revision === this.revision) {
+          if (error.status === 401) this.clear(EXPIRED);
+          else {
+            this.state = 'initial';
+            this.notice = error.message;
+          }
+        }
         return null;
       })
       .finally(() => {
@@ -109,6 +167,8 @@ export default class SessionService extends Service {
       body: credentials,
     });
     if (revision !== this.revision) return null;
+    if (this.development && jwtExpiresAt(token) <= Date.now())
+      throw new Error('La API devolvió una sesión vencida o inválida.');
     const user = await this.api.request('/auth/me', { token });
     if (revision !== this.revision) return null;
     this.apply(token, user);
@@ -129,9 +189,8 @@ export default class SessionService extends Service {
         this.token &&
         error.status === 401 &&
         path !== '/auth/cambiar-clave'
-      ) {
-        this.clear('La sesión expiró o fue revocada.');
-      }
+      )
+        this.clear(EXPIRED);
       throw error;
     }
   }
@@ -165,9 +224,7 @@ export default class SessionService extends Service {
       } catch (verification) {
         if (revision !== this.revision) throw verification;
         if (verification.status === 401) {
-          this.clear(
-            'La sesión expiró o fue revocada. Inicia sesión de nuevo.',
-          );
+          this.clear(EXPIRED + ' Inicia sesión de nuevo.');
           throw verification;
         }
         throw new Error(
