@@ -1,0 +1,28 @@
+# compiled output
+/dist/
+/tmp/
+
+# dependencies
+/node_modules/
+
+# misc
+*.local
+/.pnp*
+/.eslintcache
+/coverage/
+/npm-debug.log*
+/testem.log
+/yarn-error.log
+
+# broccoli-debug
+/DEBUG/
+
+# Local secrets and database backups
+.env
+.env.*
+!.env.example
+*.backup
+*.dump
+*.sql
+*.pem
+*.key
