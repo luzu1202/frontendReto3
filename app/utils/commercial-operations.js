@@ -11,10 +11,19 @@ const privateWrites = {
 };
 export function commercialAccess(method, path) {
   if (method === 'GET' && publicReads.has(path)) return 'public';
+  if (method === 'GET' && path === '/admin/seguridad/sesiones')
+    return 'private';
+  if (
+    method === 'POST' &&
+    /^\/admin\/seguridad\/sesiones\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\/revocar$/i.test(
+      path,
+    )
+  )
+    return 'private';
   if (method === 'POST' && path === '/pedidos/cotizar') return 'private';
   if (
     method === 'POST' &&
-    /^\/admin\/(?:nomina\/(?:novedades|borradores|revision|liquidacion|aprobar)|contabilidad\/asientos(?:\/[1-9]\d{0,17}\/(?:aprobar|mayorizar))?)$/.test(
+    /^\/admin\/(?:nomina\/(?:novedades|borradores|revision|liquidacion|aprobar|pagar|cerrar)|contabilidad\/asientos(?:\/[1-9]\d{0,17}\/(?:aprobar|mayorizar))?)$/.test(
       path,
     )
   )
@@ -45,7 +54,33 @@ const order =
 const address =
   'alias:text calle_principal:text calle_secundaria:text? numeracion:text? sector:text? referencia:text? zona_id:#?';
 export const commercialForms = {
+  SUPER_ADMIN: [
+    op(
+      'Consultar sesiones por usuario',
+      'GET',
+      '/admin/seguridad/sesiones',
+      'usuario:#',
+    ),
+    op(
+      'Revocar sesión de prueba',
+      'POST',
+      '/admin/seguridad/sesiones/:id/revocar',
+      'id:uuid usuario:# motivo:text',
+    ),
+  ],
   ADMIN_TALENTO_HUMANO: [
+    op(
+      'Pagar obligación simulada',
+      'POST',
+      '/admin/nomina/pagar',
+      'roles:list obligacion:salary,iess,provisions referencia:text',
+    ),
+    op(
+      'Cerrar período de nómina',
+      'POST',
+      '/admin/nomina/cerrar',
+      'periodo_id:# referencia:text',
+    ),
     op(
       'Registrar novedad',
       'POST',
@@ -222,6 +257,12 @@ export function commercialPayload(operation, values) {
     if (!value && optional) continue;
     if (!value) throw new Error('Completa ' + name);
     const id = /^[1-9]\d{0,17}$/;
+    if (kind === 'uuid') {
+      if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value))
+        throw new Error('UUID inválido');
+      routeId = value;
+      continue;
+    }
     if (kind === 'id') {
       if (!id.test(value)) throw new Error('ID inválido');
       routeId = value;

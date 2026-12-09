@@ -90,7 +90,7 @@ export default class CommercialWorkspace extends Component {
     return this.session.user?.rol;
   }
   get simulated() {
-    return this.session.demo || this.role === 'SUPER_ADMIN';
+    return this.session.demo;
   }
   get entries() {
     if (!this.session.active || !this.permissions.canVisit(this.args.area))
@@ -160,11 +160,47 @@ export default class CommercialWorkspace extends Component {
         )
           throw new Error('Selecciona un método local de efectivo.');
       }
+      if (path.startsWith('/admin/seguridad/sesiones/') && method === 'POST') {
+        const id = path.split('/')[4];
+        const listing = await this.session.request(
+          '/admin/seguridad/sesiones',
+          { query: { usuario: body.usuario } },
+        );
+        if (
+          !listing.rows?.some(
+            (row) =>
+              row.sesion_id === id &&
+              row.usuario_id === body.usuario &&
+              row.resultado === 'EXITO' &&
+              !row.fin,
+          )
+        ) {
+          throw new Error(
+            'La sesión indicada no está activa para ese usuario.',
+          );
+        }
+        delete body.usuario;
+      }
       sent = method !== 'GET';
       const data = await this.session.request(
         path,
         method === 'GET' ? { method, query: body } : { method, body },
       );
+      if (path === '/admin/seguridad/sesiones') {
+        this.draftPreview = JSON.stringify(
+          data.rows?.map(
+            ({ sesion_id, usuario_id, inicio, fin, motivo_fin }) => ({
+              sesion_id,
+              usuario_id,
+              inicio,
+              fin,
+              motivo_fin,
+            }),
+          ) ?? [],
+          null,
+          2,
+        );
+      }
       if (
         path.startsWith('/admin/nomina/') ||
         path.startsWith('/admin/contabilidad/')

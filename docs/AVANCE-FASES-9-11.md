@@ -34,8 +34,41 @@ El SUPER_ADMIN QA 30 autenticó con HTTP 200 y la identidad se confirmó mediant
 
 ## Integración frontend
 
-Los formularios de nómina y contabilidad usan el backend 3001 en modo desarrollo y conservan el modo simulado para fixtures. Se añadió consulta por ID de asiento y por rango de fechas del diario. Seguridad conserva el borrador ACL simulado y ofrece lecturas de módulos, usuarios, permisos y actividad. El transporte no permite pago o cierre de nómina ni cambios de ACL o revocación administrativa.
+Los formularios de nómina y contabilidad usan el backend 3001 en modo desarrollo y conservan el modo simulado para fixtures. Se añadió consulta por ID de asiento y por rango de fechas del diario. Seguridad conserva el borrador ACL simulado y ofrece lecturas de módulos, usuarios, permisos y actividad. En la ronda inicial, el transporte aún excluía pago, cierre, cambios de ACL y revocación administrativa.
 
 El frontend loopback 4200 se reinició en modo operativo con destino al puerto 3001, sin cambios al backend ni a archivos de entorno. Se verificaron login, consultas reales, rol aprobado, detalle de asiento y módulos de seguridad con Chrome en 1280 y 390 px. Las escrituras se probaron por API y no se duplicaron desde el navegador. Las seis capturas están en [evidencias-fases-9-11](evidencias-fases-9-11/). Las filas de nómina se enmascararon.
 
 Lint, build y QUnit finalizaron con código 0, en ese orden. Aprobaron 56 de 56 pruebas. Vite mantiene la advertencia de tamaño de bundle.
+
+## Cierre funcional autorizado · Nómina y seguridad
+
+### Pago simulado y cierre
+
+El GET anterior a las escrituras confirmó período QA **1** (diciembre de 2026) abierto, rol **1** aprobado y tres obligaciones pendientes. Cada POST de pago devolvió HTTP 200 y quedó conciliado por GET antes de la siguiente escritura. Los tres asientos están mayorizados y cuadran individualmente. La contrapartida es la cuenta de simulación **1.1.09**.
+
+| Obligación  |    USD | Asiento | Cuenta al debe | Referencia de auditoría  |
+| ----------- | -----: | ------: | -------------- | ------------------------ |
+| Salario     | 653.25 |      21 | 2.1.04         | RETO3-QA-PAGO-salary     |
+| IESS        | 127.72 |      22 | 2.1.07         | RETO3-QA-PAGO-iess       |
+| Provisiones |  25.83 |      23 | 2.1.08         | RETO3-QA-PAGO-provisions |
+| Total       | 806.80 |         |                |                          |
+
+El detalle de cada asiento devolvió HTTP 200. El historial propio de esos asientos se presentó vacío. La trazabilidad de las tres operaciones está en el rol 1, que registra para cada obligación el usuario 14, fecha, referencia e ID del asiento. El rol quedó **PAGADO** y los tres conceptos tienen asiento, con USD 0.00 pendientes. El POST de cierre devolvió HTTP 200. El GET posterior confirmó período 1 **CERRADO** y el rol conserva la referencia de cierre `RETO3-QA-CIERRE-DIC-2026`. No se repitió la liquidación ni se realizó una transferencia.
+
+### Revocación administrativa
+
+El administrador QA 30 consultó sesiones con `usuario=29` antes y después del login nuevo. La diferencia identificó exactamente una sesión activa del cliente QA, UUID `123cfcc7-47ff-4d36-ba1a-24afc2a2b0ca`. Se revocó solo ese UUID. El POST devolvió HTTP **204**, el JWT anterior recibió **401** y la consulta filtrada devolvió motivo **REVOCACION**. El mismo JWT del administrador siguió respondiendo **200** en `auth/me`.
+
+El listado de actividad devolvió HTTP 200 y registró el evento **342** `SESION_REVOCADA` con actor 30 y resultado `EXITO`. El detalle individual de actividad devolvió **403**. El UUID objetivo se confirmó en la comparación de sesiones, dado que la proyección del listado de actividad no lo expone como objetivo.
+
+### Ruta candidata para ACL
+
+**GET `/api/admin/talento/asistencia/:id/historial`** existe en el módulo Talento Humano y usa autenticación y la guarda de Talento Humano. El listado de permisos no contiene una regla de historial de asistencia. El GET local con asistencia QA 23 devolvió **403**, por lo que una prueba futura requiere habilitar solo esta lectura en el backend local y establecer una línea base antes de probar una ACL. Roles propuestos: `ADMIN_TALENTO_HUMANO` QA como habilitado y `ADMIN_CONTABILIDAD` QA como control denegado. El efecto se limita a consultar el historial de un registro de asistencia y no interviene en caja, ventas, compras ni inventario. No se editó ni creó una regla.
+
+### Integración
+
+Ember incorpora los formularios de pago simulado y cierre. Para revocar, exige un usuario y un UUID y comprueba previamente que el UUID corresponde a una sesión activa de ese usuario. La consulta de sesiones exige filtro por usuario. Los borradores ACL permanecen simulados en fixtures y el transporte no autoriza su escritura.
+
+Chrome en escritorio y móvil confirmó el período cerrado, el asiento del pago salarial y la consulta filtrada de la sesión revocada. Se guardaron seis capturas nuevas; se enmascaró el listado de sesiones. El navegador solo realizó consultas y autenticación, sin repetir pagos, cierre ni revocación.
+
+Validación final del cierre: lint, build y QUnit pasaron en ese orden. QUnit aprobó 56 de 56 pruebas.

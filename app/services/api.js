@@ -144,8 +144,18 @@ export default class ApiService extends Service {
     const workspaceQuery =
       endpoint === 'GET /admin/contabilidad/libros/diario'
         ? ['desde', 'hasta']
-        : workspaceReads.get(endpoint);
+        : endpoint === 'GET /admin/seguridad/sesiones'
+          ? ['usuario']
+          : workspaceReads.get(endpoint);
     const access = commercialAccess(method, path);
+    if (
+      !fixtures &&
+      endpoint === 'GET /admin/seguridad/sesiones' &&
+      !/^[1-9]\d{0,9}$/.test(url.searchParams.get('usuario') ?? '')
+    )
+      throw new ApiError('Indica un usuario para consultar sesiones', {
+        kind: 'configuration',
+      });
     const permitted = development
       ? url.origin === LOCAL_DEVELOPMENT_ORIGIN &&
         (access

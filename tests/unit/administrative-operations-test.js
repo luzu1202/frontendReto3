@@ -5,15 +5,24 @@ import {
   commercialPayload,
 } from 'frontend-reto3/utils/commercial-operations';
 module('Authorized administrative operations', function () {
-  test('leaves payroll payment, closing and security changes outside the transport', function (assert) {
+  test('restricts security writes to UUID revocation and rejects ACL changes', function (assert) {
     for (const path of [
-      '/admin/nomina/pagar',
-      '/admin/nomina/cerrar',
       '/admin/seguridad/permisos',
       '/admin/seguridad/sesiones/1/revocar',
     ]) {
       assert.strictEqual(commercialAccess('POST', path), null);
     }
+    assert.strictEqual(
+      commercialAccess(
+        'POST',
+        '/admin/seguridad/sesiones/00000000-0000-4000-8000-000000000001/revocar',
+      ),
+      'private',
+    );
+    assert.strictEqual(
+      commercialAccess('POST', '/admin/nomina/pagar'),
+      'private',
+    );
     assert.strictEqual(
       commercialAccess('POST', '/admin/contabilidad/asientos/20/mayorizar'),
       'private',
@@ -24,7 +33,9 @@ module('Authorized administrative operations', function () {
     );
   });
   test('constructs the two monthly benefits and the scoped annual projection', function (assert) {
-    const form = commercialForms.ADMIN_TALENTO_HUMANO[2];
+    const form = commercialForms.ADMIN_TALENTO_HUMANO.find((entry) =>
+      entry.path.endsWith('/revision'),
+    );
     const payload = commercialPayload(
       form,
       new Map(
