@@ -26,3 +26,11 @@
 *.sql
 *.pem
 *.key
+
+# Local platform state and archives
+.vercel/
+*.zip
+*.7z
+*.tar.gz
+credenciales-prueba*.json
+*.bak

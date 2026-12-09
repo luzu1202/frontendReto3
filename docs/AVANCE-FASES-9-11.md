@@ -72,3 +72,7 @@ Ember incorpora los formularios de pago simulado y cierre. Para revocar, exige u
 Chrome en escritorio y móvil confirmó el período cerrado, el asiento del pago salarial y la consulta filtrada de la sesión revocada. Se guardaron seis capturas nuevas; se enmascaró el listado de sesiones. El navegador solo realizó consultas y autenticación, sin repetir pagos, cierre ni revocación.
 
 Validación final del cierre: lint, build y QUnit pasaron en ese orden. QUnit aprobó 56 de 56 pruebas.
+
+### Línea base ACL posterior
+
+El registro de asistencia QA 23 fue confirmado. HTTP 200 para Talento Humano y SUPER_ADMIN QA, 403 para Contabilidad y 401 anónimo. Módulo Talento Humano 2, rol 2, sin regla existente. La ruta normalizada quedó registrada en auditoría. Los cuerpos de la futura prueba y las restricciones están en [Fase 12](AVANCE-FASE-12.md).

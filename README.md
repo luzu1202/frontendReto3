@@ -43,7 +43,7 @@ Make use of the many generators for code, try `npm exec ember help generate` for
 
 ### Deploying
 
-Specify what it takes to deploy your app.
+El build Vite escribe en `dist`. El preview aislado usa `VITE_BRASA_TRANSPORT=fixtures`. Consulta [la guía de fase 12](docs/AVANCE-FASE-12.md) para preparar el origen API, CORS y validar la navegación SPA antes de autorizar un despliegue.
 
 ## Further Reading / Useful Links
 

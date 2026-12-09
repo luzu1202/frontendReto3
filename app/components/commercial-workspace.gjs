@@ -186,6 +186,14 @@ export default class CommercialWorkspace extends Component {
         path,
         method === 'GET' ? { method, query: body } : { method, body },
       );
+      if (
+        path.startsWith('/admin/talento/asistencia/') &&
+        path.endsWith('/historial')
+      ) {
+        this.draftPreview = JSON.stringify({
+          eventos: Array.isArray(data) ? data.length : 0,
+        });
+      }
       if (path === '/admin/seguridad/sesiones') {
         this.draftPreview = JSON.stringify(
           data.rows?.map(

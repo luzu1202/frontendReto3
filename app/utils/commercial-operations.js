@@ -11,6 +11,11 @@ const privateWrites = {
 };
 export function commercialAccess(method, path) {
   if (method === 'GET' && publicReads.has(path)) return 'public';
+  if (
+    method === 'GET' &&
+    /^\/admin\/talento\/asistencia\/[1-9]\d{0,17}\/historial$/.test(path)
+  )
+    return 'private';
   if (method === 'GET' && path === '/admin/seguridad/sesiones')
     return 'private';
   if (
@@ -69,6 +74,12 @@ export const commercialForms = {
     ),
   ],
   ADMIN_TALENTO_HUMANO: [
+    op(
+      'Consultar historial de asistencia',
+      'GET',
+      '/admin/talento/asistencia/:id/historial',
+      'id:id',
+    ),
     op(
       'Pagar obligación simulada',
       'POST',
