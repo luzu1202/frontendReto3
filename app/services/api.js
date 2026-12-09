@@ -141,7 +141,10 @@ export default class ApiService extends Service {
     const { base, fixtures, development } = configuration;
     const url = endpointUrl(base, path, query);
     const endpoint = method + ' ' + path;
-    const workspaceQuery = workspaceReads.get(endpoint);
+    const workspaceQuery =
+      endpoint === 'GET /admin/contabilidad/libros/diario'
+        ? ['desde', 'hasta']
+        : workspaceReads.get(endpoint);
     const access = commercialAccess(method, path);
     const permitted = development
       ? url.origin === LOCAL_DEVELOPMENT_ORIGIN &&

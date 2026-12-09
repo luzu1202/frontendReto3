@@ -1,3 +1,7 @@
+import {
+  administrativePayload,
+  payrollReviewFields,
+} from './administrative-payload';
 const publicReads = new Set(['/pedidos/opciones', '/pedidos/metodos']);
 const privateWrites = {
   POST: /^\/(?:mi-perfil\/direcciones|pedidos|admin\/ventas\/(?:cotizar|turnos|pedidos(?:\/[1-9]\d{0,17}\/pagos)?)|admin\/compras\/ordenes(?:\/[1-9]\d{0,17}\/recepcion)?|admin\/inventario\/(?:ajustes|mermas|terminados\/(?:producir|merma)))$/,
@@ -8,6 +12,20 @@ const privateWrites = {
 export function commercialAccess(method, path) {
   if (method === 'GET' && publicReads.has(path)) return 'public';
   if (method === 'POST' && path === '/pedidos/cotizar') return 'private';
+  if (
+    method === 'POST' &&
+    /^\/admin\/(?:nomina\/(?:novedades|borradores|revision|liquidacion|aprobar)|contabilidad\/asientos(?:\/[1-9]\d{0,17}\/(?:aprobar|mayorizar))?)$/.test(
+      path,
+    )
+  )
+    return 'private';
+  if (
+    method === 'GET' &&
+    /^\/admin\/contabilidad\/(?:asientos\/[1-9]\d{0,17}|libros\/diario)$/.test(
+      path,
+    )
+  )
+    return 'private';
   return Object.hasOwn(privateWrites, method) &&
     privateWrites[method].test(path)
     ? 'private'
@@ -27,6 +45,68 @@ const order =
 const address =
   'alias:text calle_principal:text calle_secundaria:text? numeracion:text? sector:text? referencia:text? zona_id:#?';
 export const commercialForms = {
+  ADMIN_TALENTO_HUMANO: [
+    op(
+      'Registrar novedad',
+      'POST',
+      '/admin/nomina/novedades',
+      'periodo_id:# empleado_id:# codigo:BONIFICACION,COMISION,ANTICIPO,DESCUENTO_AUT monto:decimal referencia:text motivo:text',
+    ),
+    op(
+      'Generar borrador de nómina',
+      'POST',
+      '/admin/nomina/borradores',
+      'periodo_id:# empleados:list',
+    ),
+    op(
+      'Revisar nómina y beneficios',
+      'POST',
+      '/admin/nomina/revision',
+      payrollReviewFields,
+      'payrollReview',
+    ),
+    op(
+      'Liquidar nómina',
+      'POST',
+      '/admin/nomina/liquidacion',
+      payrollReviewFields,
+      'payrollFinalize',
+    ),
+    op(
+      'Aprobar rol de pago',
+      'POST',
+      '/admin/nomina/aprobar',
+      'roles:list referencia:text',
+    ),
+  ],
+  ADMIN_CONTABILIDAD: [
+    op(
+      'Crear asiento manual',
+      'POST',
+      '/admin/contabilidad/asientos',
+      'fecha:date glosa:text cuenta_debe_id:# cuenta_haber_id:# monto:decimal',
+      'journal',
+    ),
+    op(
+      'Aprobar asiento manual',
+      'POST',
+      '/admin/contabilidad/asientos/:id/aprobar',
+      'id:id',
+    ),
+    op(
+      'Mayorizar asiento manual',
+      'POST',
+      '/admin/contabilidad/asientos/:id/mayorizar',
+      'id:id',
+    ),
+    op('Consultar asiento', 'GET', '/admin/contabilidad/asientos/:id', 'id:id'),
+    op(
+      'Consultar libro diario',
+      'GET',
+      '/admin/contabilidad/libros/diario',
+      'desde:date hasta:date',
+    ),
+  ],
   cuenta: [
     op(
       'Actualizar perfil de prueba',
@@ -190,5 +270,9 @@ export function commercialPayload(operation, values) {
     if (operation.shape === 'sale') item.opciones ??= [];
     body.items = [item];
   }
-  return { path, body, method: operation.method };
+  return {
+    path,
+    body: administrativePayload(operation.shape, body),
+    method: operation.method,
+  };
 }

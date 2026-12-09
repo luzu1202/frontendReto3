@@ -152,6 +152,18 @@ export const workspaces = {
   ],
   SUPER_ADMIN: [
     dataset(
+      'Módulos de seguridad',
+      '/admin/seguridad/opciones',
+      ['modulo_id', 'codigo', 'nombre'],
+      { key: 'modules' },
+    ),
+    dataset(
+      'Actividad',
+      '/admin/seguridad/actividad',
+      ['evento_id', 'tipo', 'fecha', 'usuario_id'],
+      { pageSize: 50 },
+    ),
+    dataset(
       'Usuarios',
       '/admin/seguridad/usuarios',
       ['usuario_id', 'nombres', 'apellidos', 'rol.nombre', 'activo'],

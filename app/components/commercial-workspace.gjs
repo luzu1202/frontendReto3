@@ -90,7 +90,7 @@ export default class CommercialWorkspace extends Component {
     return this.session.user?.rol;
   }
   get simulated() {
-    return this.session.demo || Object.hasOwn(operations, this.role);
+    return this.session.demo || this.role === 'SUPER_ADMIN';
   }
   get entries() {
     if (!this.session.active || !this.permissions.canVisit(this.args.area))
@@ -98,7 +98,12 @@ export default class CommercialWorkspace extends Component {
     const key =
       this.args.area === 'administracion' ? this.role : this.args.area;
     if (!this.session.development && !this.session.demo) return [];
-    return commercialForms[key] || operations[key] || [];
+    return (
+      (this.session.demo ? operations[key] : null) ||
+      commercialForms[key] ||
+      operations[key] ||
+      []
+    );
   }
   get operation() {
     return this.entries[this.index];
@@ -155,8 +160,39 @@ export default class CommercialWorkspace extends Component {
         )
           throw new Error('Selecciona un método local de efectivo.');
       }
-      sent = true;
-      const data = await this.session.request(path, { method, body });
+      sent = method !== 'GET';
+      const data = await this.session.request(
+        path,
+        method === 'GET' ? { method, query: body } : { method, body },
+      );
+      if (
+        path.startsWith('/admin/nomina/') ||
+        path.startsWith('/admin/contabilidad/')
+      ) {
+        const rows = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.rows)
+            ? data.rows
+            : [data];
+        this.draftPreview = JSON.stringify(
+          rows.map((row) => ({
+            id: row?.asiento_id ?? row?.rol_pago_id ?? row?.novedad_id,
+            estado: row?.estado,
+            glosa: row?.glosa,
+            neto: row?.neto_pagar,
+            ingresos: row?.total_ingresos,
+            egresos: row?.total_egresos,
+            obligaciones: row?.calculo_preliminar?.finanzas?.obligaciones,
+            lineas: row?.asiento_detalle?.map((line) => ({
+              cuenta: line.cuenta_contable?.codigo,
+              debe: line.debe,
+              haber: line.haber,
+            })),
+          })),
+          null,
+          2,
+        );
+      }
       const summary = identifiers
         .filter((key) => ['number', 'string'].includes(typeof data?.[key]))
         .map((key) => key.replaceAll('_', ' ') + ': ' + data[key]);
@@ -235,7 +271,11 @@ export default class CommercialWorkspace extends Component {
         {{#if this.error}}<p role="alert">{{this.error}}</p>{{/if}}
         {{#if this.result}}<p role="status">{{this.result}}</p>{{/if}}
         {{#if this.draftPreview}}<details open data-test-draft-preview><summary
-            >Datos del borrador simulado</summary><pre
+            >{{if
+                this.simulated
+                "Datos del borrador simulado"
+                "Resultado local"
+              }}</summary><pre
               class="erp-table-wrap"
             >{{this.draftPreview}}</pre></details>{{/if}}
       </section>

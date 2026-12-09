@@ -21,10 +21,7 @@ module('Commercial operations', function () {
       commercialAccess('POST', '/admin/ventas/pedidos/../pagos'),
       null,
     );
-    assert.strictEqual(
-      commercialAccess('POST', '/admin/nomina/novedades'),
-      null,
-    );
+    assert.strictEqual(commercialAccess('POST', '/admin/nomina/pagar'), null);
   });
 
   test('creates a receiving payload without losing a BigInt identity', function (assert) {
