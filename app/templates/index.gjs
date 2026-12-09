@@ -1,4 +1,5 @@
 import CatalogMenu from '../components/catalog-menu';
+import StoreInformation from '../components/store-information';
 
 <template>
   <section class="hero">
@@ -19,4 +20,5 @@ import CatalogMenu from '../components/catalog-menu';
     </div>
   </section>
   <CatalogMenu />
+  <StoreInformation />
 </template>

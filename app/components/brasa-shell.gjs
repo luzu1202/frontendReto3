@@ -14,6 +14,10 @@ export default class BrasaShell extends Component {
   @service router;
   @tracked error = null;
 
+  get showStoreLinks() {
+    return this.router.currentRouteName === 'index';
+  }
+
   get theme() {
     return ['administracion', 'caja', 'empleado'].includes(
       this.router.currentRouteName,
@@ -48,6 +52,10 @@ export default class BrasaShell extends Component {
           </LinkTo>
           <nav aria-label="Navegación principal">
             <LinkTo @route="index">Tienda</LinkTo>
+            {{#if this.showStoreLinks}}
+              <a href="#historia">Nosotros</a>
+              <a href="#contacto">Contacto</a>
+            {{/if}}
             <LinkTo @route="carrito" class="cart-link">Carrito
               <span class="cart-count">{{this.cart.count}}</span></LinkTo>
             {{#if this.session.enabled}}
