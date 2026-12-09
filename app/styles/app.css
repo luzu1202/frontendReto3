@@ -363,6 +363,21 @@ nav a.active {
   margin-block-start: 0.85rem;
 }
 
+.storefront .main-content {
+  width: min(100% - 2.5rem, 96rem);
+}
+
+.menu-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1.25rem;
+}
+
+@media (width <= 42rem) {
+  .storefront .main-content {
+    width: min(100% - 1.5rem, 96rem);
+  }
+}
+
 .menu-card {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -376,7 +391,7 @@ nav a.active {
   display: grid;
   place-items: center;
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0;
   background: #eee9e0;
@@ -389,7 +404,7 @@ nav a.active {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .menu-card-body {
