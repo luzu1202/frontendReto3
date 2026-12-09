@@ -129,3 +129,8 @@ export function fixtureResponse(url, options) {
 
 const localAccounts = new Map();
 const revoked = new Set();
+
+export function resetAuthFixtures() {
+  localAccounts.clear();
+  revoked.clear();
+}

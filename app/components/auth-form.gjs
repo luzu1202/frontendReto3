@@ -4,6 +4,7 @@ import { action } from '@ember/object';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
+import { waitFor } from '@ember/test-waiters';
 import UiButton from './ui-button';
 import UiField from './ui-field';
 import UiAlert from './ui-alert';
@@ -32,7 +33,9 @@ export default class AuthForm extends Component {
     return 'Iniciar sesión';
   }
 
-  @action async submit(event) {
+  @action
+  @waitFor
+  async submit(event) {
     event.preventDefault();
     if (this.pending) return;
     const form = event.currentTarget;

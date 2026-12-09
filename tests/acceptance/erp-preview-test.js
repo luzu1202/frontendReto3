@@ -4,10 +4,18 @@ import { visit, fillIn, click, currentURL } from '@ember/test-helpers';
 
 module('ERP fixture administration', function (hooks) {
   setupApplicationTest(hooks);
-  hooks.beforeEach(() => sessionStorage.removeItem('brasa_token'));
-  hooks.afterEach(() => sessionStorage.removeItem('brasa_token'));
 
   test('admin browses each fixture domain and can filter and inspect records', async function (assert) {
+    const api = this.owner.lookup('service:api');
+    const transport = api.transport.bind(api);
+    api.transport = async (url, ...args) => {
+      if (url.pathname === '/api/auth/me') {
+        // Simulate a response that arrives after the click would otherwise settle.
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return transport(url, ...args);
+    };
+
     await visit('/login');
     await fillIn('[name=email]', 'admin@brasa.example.invalid');
     await fillIn('[name=password]', 'BrasaDemo2026');
