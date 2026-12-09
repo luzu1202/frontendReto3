@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 
 const FIXTURE_KEY = 'brasa_token';
 const DEVELOPMENT_KEY = 'brasa_dev_token_v1';
+const PRODUCTION_KEY = 'brasa_prod_token_v1';
 const EXPIRED = 'La sesión expiró o fue revocada.';
 
 export function jwtExpiresAt(token) {
@@ -61,14 +62,16 @@ export default class SessionService extends Service {
   get demo() {
     return this.configuration?.fixtures === true;
   }
-  get development() {
-    return this.configuration?.development === true;
+  get operational() {
+    const config = this.configuration;
+    return config?.development === true || config?.production === true;
   }
   get enabled() {
-    return this.demo || this.development;
+    return this.demo || this.operational;
   }
   get storageKey() {
-    return this.development ? DEVELOPMENT_KEY : FIXTURE_KEY;
+    if (this.configuration?.production) return PRODUCTION_KEY;
+    return this.operational ? DEVELOPMENT_KEY : FIXTURE_KEY;
   }
   get active() {
     return Boolean(this.token && this.user);
@@ -104,7 +107,7 @@ export default class SessionService extends Service {
     this.state = 'authenticated';
     this.notice = null;
     persist(this.storageKey, token);
-    if (this.development) this.scheduleExpiry(token);
+    if (this.operational) this.scheduleExpiry(token);
   }
 
   scheduleExpiry(token) {
@@ -131,7 +134,7 @@ export default class SessionService extends Service {
       this.state = 'guest';
       return null;
     }
-    if (this.development && jwtExpiresAt(token) <= Date.now()) {
+    if (this.operational && jwtExpiresAt(token) <= Date.now()) {
       this.clear(EXPIRED);
       return null;
     }
@@ -167,7 +170,7 @@ export default class SessionService extends Service {
       body: credentials,
     });
     if (revision !== this.revision) return null;
-    if (this.development && jwtExpiresAt(token) <= Date.now())
+    if (this.operational && jwtExpiresAt(token) <= Date.now())
       throw new Error('La API devolvió una sesión vencida o inválida.');
     const user = await this.api.request('/auth/me', { token });
     if (revision !== this.revision) return null;

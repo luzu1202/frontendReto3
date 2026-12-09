@@ -40,7 +40,7 @@ La auditoría de npm consultó el registro público, sin instalar actualizacione
 
 ## Compatibilidad estática con Render
 
-URL candidata operativa: `https://brasa-urbana-backend.onrender.com/api`. No se contactó. El frontend actual solo acepta destinos loopback para solicitudes reales. Un build con esa URL aún requiere un modo de producción explícito, con allowlist de origen y de rutas, sesión aislada y pruebas offline antes de habilitarlo. El proxy temporal 3001 limita método y ruta (44 GET, 12 POST y 24 reglas adicionales según el supervisor); el backend original monta un router más amplio. Mantener sus guards y aprobar por separado los métodos que se expongan al frontend desplegado.
+URL candidata operativa: `https://brasa-urbana-backend.onrender.com/api`. No se contactó. En la revisión inicial, el frontend solo aceptaba destinos loopback. El modo explícito de producción y sus pruebas offline se añadieron en la sección posterior. El proxy temporal 3001 limita método y ruta (44 GET, 12 POST y 24 reglas adicionales según el supervisor); el backend original monta un router más amplio. Mantener sus guards y aprobar por separado los métodos que se expongan al frontend desplegado.
 
 | Clase                          | Revisar antes de producción                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ URL candidata operativa: `https://brasa-urbana-backend.onrender.com/api`. No se 
 
 ## Preparación de Vercel
 
-Usar raíz de `frontendReto3`, preset Vite, build `npm run build`, salida `dist`, npm lockfile y la misma línea de Node validada en CI. `vercel.json` prepara reescritura SPA hacia `index.html`. Ember usa History API y raíz `/`. El preview aislado puede construirse con `VITE_BRASA_TRANSPORT=fixtures`; no configures secretos Vite. El modo local operativo requiere `VITE_BRASA_TRANSPORT=development` y `VITE_BRASA_API_URL=http://127.0.0.1:3001/api`. Las variables Vite son públicas y se incorporan durante build. La URL remota queda documentada para un modo productivo pendiente de habilitación; no usarla con el modo local.
+Usar raíz de `frontendReto3`, preset Vite, build `npm run build`, salida `dist`, npm lockfile y la misma línea de Node validada en CI. `vercel.json` prepara reescritura SPA hacia `index.html`. Ember usa History API y raíz `/`. El preview aislado puede construirse con `VITE_BRASA_TRANSPORT=fixtures`; no configures secretos Vite. El modo local operativo requiere `VITE_BRASA_TRANSPORT=development` y `VITE_BRASA_API_URL=http://127.0.0.1:3001/api`. Las variables Vite son públicas y se incorporan durante build. La URL remota se configura únicamente con el modo productivo explícito descrito más abajo.
 
 Checklist posterior a un despliegue autorizado:
 
@@ -70,3 +70,23 @@ El escaneo de 222 rutas rastreadas o candidatas no encontró nombres de archivo 
 **Avance estimado: 96 %.** Quedan el ciclo ACL real con auditoría, el modo operativo remoto con CORS validado, la revisión de dependencias de desarrollo y la prueba posterior a un despliegue autorizado.
 
 **Validación final.** Lint, build de preview con fixtures y QUnit se ejecutaron en ese orden y terminaron con código 0. El build generó dist/index.html y QUnit aprobó 57 de 57 pruebas. No se probó la reescritura en Vercel.
+
+## Transporte productivo implementado y validación offline
+
+La configuración requiere el modo `production` y la URL `https://brasa-urbana-backend.onrender.com/api`. Se acepta una barra final opcional. El transporte verifica de nuevo la base canónica antes de enviar solicitudes. Mantiene la lista de métodos/rutas del modo operativo, los filtros autorizados, el bearer solo para rutas autenticadas y el rechazo de redirecciones. Las escrituras de permisos ACL siguen excluidas. El frontend productivo no muestra el plan de ensayos ACL.
+
+| Ámbito de Vercel              | `VITE_BRASA_TRANSPORT` | `VITE_BRASA_API_URL`                            |
+| ----------------------------- | ---------------------- | ----------------------------------------------- |
+| Production, tras autorización | `production`           | `https://brasa-urbana-backend.onrender.com/api` |
+| Preview aislado               | `fixtures`             | Omitir                                          |
+| Desarrollo local operativo    | `development`          | `http://127.0.0.1:3001/api`                     |
+
+`vercel.json` sigue usando Vite, `npm run build`, salida `dist` y reescritura SPA. Configurar las variables públicas en el ámbito correspondiente de Vercel y comprobar CORS con el origen exacto cuando se autorice. `.env.example` muestra las opciones sin incluir credenciales. El token productivo vive en `sessionStorage` bajo `brasa_prod_token_v1` y el carrito usa `brasa_cart_prod_v1`. Las claves de fixtures y desarrollo se conservan. Un 403 mantiene la sesión; un 401 invalida la sesión activa. El JWT se valida en el servidor. Los tests interceptan todo el transporte productivo.
+
+### Node y dependencias de desarrollo
+
+Los engines instalados piden Node `^20.19.0 || >=22.12.0` para Vite y `>=22.22.0` para Ember CLI. En conjunto, Node 22 requiere al menos 22.22; Node 24 satisface ambos. El registro ofrece `tmp@0.2.7`, ya resuelto en la rama principal del árbol. El hallazgo alto de npm proviene de las copias anidadas `0.0.28` en `can-symlink@1.0.0` y `0.0.33` en `external-editor@3.1.0`, cuyos últimos releases publicados aún piden esas ramas. npm audit indica `fixAvailable: false` para este árbol. Un override dirigido a 0.2.7 evaluado sobre una copia del lockfile no reemplazó las entradas anidadas. Ambos consumidores llaman a `tmpNameSync`, disponible en 0.2.7, pero el salto excede sus rangos declarados. Un lockfile limpio generado en un directorio temporal con overrides limitados a can-symlink y external-editor resolvió únicamente tmp 0.2.7. La auditoría de ese experimento bajó a 43 hallazgos moderados, sin tmp ni hallazgos altos. Una prueba aislada con los consumidores instalados redirigió sus llamadas a tmp 0.2.7 y verificó la detección de enlaces y la creación, lectura y limpieza del archivo temporal del editor. La aplicación del override al repositorio requiere revisar el diff completo de resolución y validar instalación limpia y CI antes de incorporarlo. El manifiesto y el lockfile del proyecto permanecieron intactos.
+
+Referencias: [versiones de Node en Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [aviso npm/GitHub de tmp](https://github.com/advisories/GHSA-ph9p-34f9-6g65) y [versión corregida para el aviso posterior](https://github.com/advisories/GHSA-7c78-jf6q-g5cm).
+
+Validación en AndresPC: las ejecuciones secuenciales de lint, build explícito de producción y QUnit finalizaron con código 0 en Node 24.19.0 y Node 22.23.5. QUnit registró 60/60 en ambos. La compilación configuró la URL pública sin efectuar solicitudes a Render.

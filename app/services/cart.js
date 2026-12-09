@@ -6,6 +6,7 @@ function storageKey() {
   try {
     const config = apiConfiguration();
     if (config.fixtures) return 'brasa_cart_v1';
+    if (config.production) return 'brasa_cart_prod_v1';
     if (config.development) return 'brasa_cart_dev_v1';
   } catch {
     // Keep demo data separate even when the local API is misconfigured.

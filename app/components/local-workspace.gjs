@@ -145,7 +145,7 @@ export default class LocalWorkspace extends Component {
   }
 
   <template>
-    {{#if this.session.development}}
+    {{#if this.session.operational}}
       <section class="panel area" {{initialize this.start}}>
         <h1>{{@title}}</h1>
         {{#if this.dataset}}

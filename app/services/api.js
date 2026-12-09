@@ -4,6 +4,7 @@ import {
   apiConfiguration,
   LOCAL_READONLY_ORIGIN,
   LOCAL_DEVELOPMENT_ORIGIN,
+  PRODUCTION_BASE,
 } from '../utils/api-config';
 import { commercialAccess } from '../utils/commercial-operations';
 import { workspaceReads } from '../utils/local-workspaces';
@@ -26,7 +27,7 @@ const PRIVATE_AUTH_ENDPOINTS = new Set([
   'POST /auth/logout',
   'POST /auth/cambiar-clave',
 ]);
-const DEVELOPMENT_ENDPOINTS = new Set([
+const OPERATIONAL_ENDPOINTS = new Set([
   ...PUBLIC_ENDPOINTS,
   ...PRIVATE_AUTH_ENDPOINTS,
 ]);
@@ -138,7 +139,8 @@ export default class ApiService extends Service {
       );
     }
 
-    const { base, fixtures, development } = configuration;
+    const { base, fixtures, development, production } = configuration;
+    const operational = development || production;
     const url = endpointUrl(base, path, query);
     const endpoint = method + ' ' + path;
     const workspaceQuery =
@@ -156,13 +158,15 @@ export default class ApiService extends Service {
       throw new ApiError('Indica un usuario para consultar sesiones', {
         kind: 'configuration',
       });
-    const permitted = development
-      ? url.origin === LOCAL_DEVELOPMENT_ORIGIN &&
+    const permitted = operational
+      ? (production
+          ? base === PRODUCTION_BASE
+          : url.origin === LOCAL_DEVELOPMENT_ORIGIN) &&
         (access
           ? Boolean(token) === (access === 'private')
           : workspaceQuery
             ? Boolean(token)
-            : DEVELOPMENT_ENDPOINTS.has(endpoint) &&
+            : OPERATIONAL_ENDPOINTS.has(endpoint) &&
               Boolean(token) === PRIVATE_AUTH_ENDPOINTS.has(endpoint))
       : url.origin === LOCAL_READONLY_ORIGIN &&
         LOCAL_READONLY_ENDPOINTS.has(endpoint) &&
@@ -172,7 +176,7 @@ export default class ApiService extends Service {
       (!fixtures &&
         (!permitted ||
           [...url.searchParams.keys()].some(
-            (key) => !development || !workspaceQuery?.includes(key),
+            (key) => !operational || !workspaceQuery?.includes(key),
           )))
     ) {
       throw new ApiError('Operación deshabilitada en este ambiente', {

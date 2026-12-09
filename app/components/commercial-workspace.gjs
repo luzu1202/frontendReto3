@@ -97,7 +97,7 @@ export default class CommercialWorkspace extends Component {
       return [];
     const key =
       this.args.area === 'administracion' ? this.role : this.args.area;
-    if (!this.session.development && !this.session.demo) return [];
+    if (!this.session.operational && !this.session.demo) return [];
     return (
       (this.session.demo ? operations[key] : null) ||
       commercialForms[key] ||
@@ -259,7 +259,11 @@ export default class CommercialWorkspace extends Component {
         <h2>{{if
             this.simulated
             "Operaciones simuladas"
-            "Operaciones locales"
+            (if
+              this.session.configuration.production
+              "Operaciones"
+              "Operaciones locales"
+            )
           }}</h2>
         <label class="field">Operación
           <select {{on "change" this.select}} disabled={{this.busy}}>
@@ -298,7 +302,11 @@ export default class CommercialWorkspace extends Component {
               {{/each}}
               {{#unless this.simulated}}
                 <label><input type="checkbox" required />
-                  Confirmo que seleccioné registros del flujo de prueba.</label>
+                  {{if
+                    this.session.configuration.production
+                    "Confirmo que revisé los datos de esta operación."
+                    "Confirmo que seleccioné registros del flujo de prueba."
+                  }}</label>
               {{/unless}}
               <button
                 type="submit"
@@ -318,7 +326,11 @@ export default class CommercialWorkspace extends Component {
             >{{if
                 this.simulated
                 "Datos del borrador simulado"
-                "Resultado local"
+                (if
+                  this.session.configuration.production
+                  "Resultado"
+                  "Resultado local"
+                )
               }}</summary><pre
               class="erp-table-wrap"
             >{{this.draftPreview}}</pre></details>{{/if}}

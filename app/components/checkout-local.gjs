@@ -27,7 +27,7 @@ export default class CheckoutLocal extends Component {
   cartSnapshot = null;
 
   get enabled() {
-    return this.session.development && this.permissions.canVisit('cuenta');
+    return this.session.operational && this.permissions.canVisit('cuenta');
   }
   get items() {
     return this.cart.lines.map((line) => ({

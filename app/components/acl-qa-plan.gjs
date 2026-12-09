@@ -4,7 +4,11 @@ import { aclQaBodies, aclQaCode } from '../utils/acl-qa';
 export default class AclQaPlan extends Component {
   @service session;
   get visible() {
-    return this.session.active && this.session.user.rol === 'SUPER_ADMIN';
+    return (
+      this.session.active &&
+      !this.session.configuration?.production &&
+      this.session.user.rol === 'SUPER_ADMIN'
+    );
   }
   get plan() {
     return JSON.stringify(aclQaBodies(), null, 2);
