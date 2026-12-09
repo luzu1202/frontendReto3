@@ -74,9 +74,22 @@ Build, lint y test terminaron con salida 0, en ese orden. Aprobaron 50 de 50 en 
 
 Los consumos de producción quedaron en Kardex 43–45. El insumo 8 consumió 526.316 del lote 44 y cerró en 24475.184, que coincide con 24473.434 del lote 44 más 1.75 del lote 55. El insumo 9 quedó en 4940 y el 18 en 9940, tras consumir 60 de cada uno. En los tres casos el stock de bodega 1 coincide con el saldo del último movimiento de Kardex. Se reutilizó el pedido 10 y la orden 1 sin duplicarlos.
 
-### Conciliación contable pendiente de lectura
+### Conciliación contable por SQL local
 
-Las operaciones que antes fallaban dentro de los triggers contables confirmaron su transacción. No se obtuvo una lectura directa de los asientos: el libro diario y detalle de asiento devolvieron HTTP 403 con el rol contable, y la trazabilidad de venta devolvió HTTP 403 con el rol de ventas. Para cerrar la verificación contable, el supervisor puede habilitar únicamente GET del libro diario en el backend local o devolver un extracto de solo lectura por tipo e ID de origen. Contrastar `COBRO_VENTA` para pago 2, `RECEPCION` para el detalle de recepción 2, `AJUSTE_STOCK` para ajuste 1, `PRODUCCION` para movimiento 2, `MERMA_TERMINADA` para movimiento 3 y el costo de venta originado por el POS 10. Verificar estado, cuentas, importes y debe igual a haber.
+El supervisor verificó directamente en PostgreSQL local **11 asientos mayorizados (IDs 8 a 18)**. Los 11 cuadraron. Total debe **USD 14.10**, total haber **USD 14.10**, diferencia **USD 0.00**.
+
+| Concepto conciliado |  USD |
+| ------------------- | ---: |
+| Consumo de insumos  | 2.14 |
+| Cobro               | 7.50 |
+| Recepción           | 2.00 |
+| Ajuste              | 0.25 |
+| Producción          | 1.47 |
+| Merma de terminado  | 0.74 |
+
+Las cuentas incorporadas `1.1.07`, `2.1.05`, `2.1.06` y `5.1.03` registraron movimientos. El reconocimiento definitivo del ingreso y la liquidación fiscal quedan sin certificar.
+
+**Alcance de las evidencias.** SQL acredita los asientos y la partida doble. La API local acredita los estados operativos, el cobro, la recepción y los movimientos de existencias. Las consultas HTTP de asientos, libro diario y trazabilidad de ventas devolvieron 403 en la ronda registrada. Las capturas de navegador corresponden a las pruebas identificadas en cada evidencia, incluidas las simulaciones. La conciliación SQL no constituye una validación de las pantallas contables.
 
 ### Fases 9 a 11
 
@@ -87,3 +100,5 @@ Los movimientos 35–40 registran las seis salidas de venta vinculadas al POS 10
 La instancia web existente en 4200 mostró «Catálogo de solo lectura». La evidencia nueva de esta ronda se obtuvo por la API local y se conservan las capturas de la ronda anterior.
 
 Build, lint y QUnit finalizaron con código 0 en ese orden. Aprobaron 53 de 53 pruebas. En los seis insumos consumidos por el POS 10 también coincidieron stock, suma de lotes y último saldo de Kardex.
+
+La ampliación pendiente está en [Solicitud de fases 9 a 11](SOLICITUD-FASES-9-11.md). La interfaz muestra los datos de los borradores simulados y retira la vista previa cuando cambian los campos.

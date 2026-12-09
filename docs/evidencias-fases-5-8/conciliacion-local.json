@@ -133,5 +133,28 @@
       "sumaLotes": "19850",
       "coincide": true
     }
-  ]
+  ],
+  "conciliacionSqlSupervisor": {
+    "asientosMayorizados": {
+      "desde": 8,
+      "hasta": 18,
+      "total": 11,
+      "cuadrados": 11
+    },
+    "moneda": "USD",
+    "debe": "14.10",
+    "haber": "14.10",
+    "diferencia": "0.00",
+    "importes": {
+      "consumo": "2.14",
+      "cobro": "7.50",
+      "recepcion": "2.00",
+      "ajuste": "0.25",
+      "produccion": "1.47",
+      "mermaTerminado": "0.74"
+    },
+    "cuentasConMovimientos": ["1.1.07", "2.1.05", "2.1.06", "5.1.03"],
+    "ingresoDefinitivoCertificado": false,
+    "liquidacionFiscalCertificada": false
+  }
 }

@@ -83,6 +83,7 @@ export default class CommercialWorkspace extends Component {
   @tracked busy = false;
   @tracked error = '';
   @tracked result = '';
+  @tracked draftPreview = '';
   @tracked uncertain = false;
 
   get role() {
@@ -105,7 +106,14 @@ export default class CommercialWorkspace extends Component {
   get fields() {
     return this.operation?.fields.map(fieldSpec) || [];
   }
+  @action clearDraft() {
+    if (this.draftPreview) {
+      this.draftPreview = '';
+      this.result = '';
+    }
+  }
   @action select(event) {
+    this.clearDraft();
     this.index = Number(event.currentTarget.value);
     this.error = '';
     this.result = '';
@@ -115,6 +123,7 @@ export default class CommercialWorkspace extends Component {
     if (this.busy || this.uncertain || !this.operation) return;
     this.error = '';
     this.result = '';
+    this.draftPreview = '';
     let sent = false;
     try {
       const { path, method, body } = commercialPayload(
@@ -124,7 +133,11 @@ export default class CommercialWorkspace extends Component {
       if (this.permissions.restricted(method, path))
         throw new Error('Esta operación está restringida para tu cuenta.');
       if (this.simulated) {
-        simulateDraft(this.role, body);
+        this.draftPreview = JSON.stringify(
+          simulateDraft(this.role, body),
+          null,
+          2,
+        );
         this.result =
           'Borrador validado en esta pantalla. No se enviaron datos.';
         return;
@@ -177,7 +190,11 @@ export default class CommercialWorkspace extends Component {
         </label>
         {{#each this.entries as |entry index|}}
           {{#if (isSelected index this.index)}}
-            <form {{on "submit" this.submit}}>
+            <form
+              {{on "submit" this.submit}}
+              {{on "input" this.clearDraft}}
+              {{on "change" this.clearDraft}}
+            >
               {{#each this.fields key="name" as |field|}}
                 <label class="field">{{field.name}}
                   {{#if field.choices}}
@@ -205,6 +222,7 @@ export default class CommercialWorkspace extends Component {
               {{/unless}}
               <button
                 type="submit"
+                data-test-draft-submit
                 disabled={{if this.busy true this.uncertain}}
               >{{if
                   this.simulated
@@ -216,6 +234,10 @@ export default class CommercialWorkspace extends Component {
         {{/each}}
         {{#if this.error}}<p role="alert">{{this.error}}</p>{{/if}}
         {{#if this.result}}<p role="status">{{this.result}}</p>{{/if}}
+        {{#if this.draftPreview}}<details open data-test-draft-preview><summary
+            >Datos del borrador simulado</summary><pre
+              class="erp-table-wrap"
+            >{{this.draftPreview}}</pre></details>{{/if}}
       </section>
     {{/if}}
   </template>
