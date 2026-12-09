@@ -178,4 +178,42 @@ module('Catalog and cart', function (hooks) {
       null,
     );
   });
+  test('maps approved legacy product photos and rejects unsafe paths', function (assert) {
+    const product = {
+      producto_id: 42,
+      nombre: 'Demo',
+      precio: '1.50',
+      activo: true,
+      disponible_web: true,
+    };
+    for (const file of [
+      'pie.jpg',
+      'galleta.jpg',
+      'agua.jpg',
+      'te.jpg',
+      'limonada.webp',
+    ]) {
+      for (const suffix of ['', '?v=2']) {
+        assert.strictEqual(
+          normalizeProduct({
+            ...product,
+            imagen_url: 'assets/img/productos/' + file + suffix,
+          }).image,
+          '/images/' + file,
+        );
+      }
+    }
+    for (const value of [
+      null,
+      'assets/img/productos/../pie.jpg',
+      'assets/img/productos/unknown.jpg',
+      'assets/img/productos/pie.jpg?redirect=https://example.invalid',
+      '//example.invalid/pie.jpg',
+    ]) {
+      assert.strictEqual(
+        normalizeProduct({ ...product, imagen_url: value }).image,
+        null,
+      );
+    }
+  });
 });

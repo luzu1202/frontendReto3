@@ -27,6 +27,11 @@ const LOCAL_PHOTOS = new Map([
 
 function imageUrl(value, slug) {
   if (typeof value !== 'string') return null;
+  const legacy =
+    /^assets\/img\/productos\/(pie\.jpg|galleta\.jpg|agua\.jpg|te\.jpg|limonada\.webp)(?:\?v=\d+)?$/.exec(
+      value,
+    );
+  if (legacy) return '/images/' + legacy[1];
   if (/^\/images\/[a-z0-9-]+\.(?:jpg|webp|png)$/i.test(value)) return value;
   try {
     const url = new URL(value);
