@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { on } from '@ember/modifier';
+import { simulateDraft } from '../utils/simulate-draft';
 import {
   commercialForms,
   commercialPayload,
@@ -123,36 +124,7 @@ export default class CommercialWorkspace extends Component {
       if (this.permissions.restricted(method, path))
         throw new Error('Esta operación está restringida para tu cuenta.');
       if (this.simulated) {
-        if (
-          this.role === 'ADMIN_TALENTO_HUMANO' &&
-          (!/^\d+(?:\.\d{1,2})?$/.test(body.monto) || Number(body.monto) <= 0)
-        )
-          throw new Error('Indica un monto positivo con máximo dos decimales.');
-        if (
-          this.role === 'SUPER_ADMIN' &&
-          (body.roles.length > 60 ||
-            !/^\/(admin|talento)(?:\/(?:[a-z][a-z\d_-]*|:id))+$/.test(
-              body.ruta,
-            ) ||
-            body.ruta.startsWith('/admin/seguridad'))
-        )
-          throw new Error('La ruta o los roles no son válidos.');
-        if (
-          this.role === 'ADMIN_CONTABILIDAD' &&
-          (body.cuenta_debe_id === body.cuenta_haber_id ||
-            Number(body.monto) <= 0 ||
-            !/^\d+(?:\.\d{1,2})?$/.test(body.monto))
-        )
-          throw new Error('Indica dos cuentas distintas y un monto positivo.');
-        if (this.role === 'ADMIN_CONTABILIDAD') {
-          body.lineas = [
-            { cuenta_id: body.cuenta_debe_id, debe: body.monto },
-            { cuenta_id: body.cuenta_haber_id, haber: body.monto },
-          ];
-          delete body.cuenta_debe_id;
-          delete body.cuenta_haber_id;
-          delete body.monto;
-        }
+        simulateDraft(this.role, body);
         this.result =
           'Borrador validado en esta pantalla. No se enviaron datos.';
         return;

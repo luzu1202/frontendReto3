@@ -1,0 +1,137 @@
+{
+  "pedido": {
+    "id": 10,
+    "estado": "ENTREGADO",
+    "pago": 2,
+    "turno": 4,
+    "cobrado": "7.50",
+    "saldo": "0.00",
+    "cierre": "17.50"
+  },
+  "compra": {
+    "orden": 1,
+    "recepcion": 2,
+    "estado": "RECIBIDA",
+    "borradorEditado": 2
+  },
+  "inventario": {
+    "loteRecibido": 55,
+    "ajuste": 1,
+    "loteTerminado": 2,
+    "movimientoProduccion": 2,
+    "movimientoMerma": 3,
+    "saldoTerminado": 1
+  },
+  "kardex": {
+    "venta10": [35, 36, 37, 38, 39, 40],
+    "recepcion": 41,
+    "ajuste": 42,
+    "produccion": [43, 44, 45]
+  },
+  "contabilidad": {
+    "detalleAsiento": 403,
+    "libroDiario": 403,
+    "trazabilidadVenta": 403
+  },
+  "saldosBodega1": [
+    {
+      "insumo": 8,
+      "stock": "24475.184",
+      "kardex": "24475.184",
+      "lotes": [
+        {
+          "id": 44,
+          "saldo": "24473.434"
+        },
+        {
+          "id": 55,
+          "saldo": "1.75"
+        }
+      ]
+    },
+    {
+      "insumo": 9,
+      "stock": "4940",
+      "kardex": "4940",
+      "lotes": [
+        {
+          "id": 45,
+          "saldo": "4940"
+        }
+      ]
+    },
+    {
+      "insumo": 18,
+      "stock": "9940",
+      "kardex": "9940",
+      "lotes": [
+        {
+          "id": 54,
+          "saldo": "9940"
+        }
+      ]
+    }
+  ],
+  "saldosVenta10": [
+    {
+      "kardex": "40",
+      "insumo": 7,
+      "lote": "43",
+      "consumo": "20",
+      "saldoKardex": "4980",
+      "stock": "4980",
+      "sumaLotes": "4980",
+      "coincide": true
+    },
+    {
+      "kardex": "39",
+      "insumo": 5,
+      "lote": "41",
+      "consumo": "30",
+      "saldoKardex": "4970",
+      "stock": "4970",
+      "sumaLotes": "4970",
+      "coincide": true
+    },
+    {
+      "kardex": "38",
+      "insumo": 4,
+      "lote": "40",
+      "consumo": "20",
+      "saldoKardex": "4980",
+      "stock": "4980",
+      "sumaLotes": "4980",
+      "coincide": true
+    },
+    {
+      "kardex": "37",
+      "insumo": 3,
+      "lote": "39",
+      "consumo": "1",
+      "saldoKardex": "299",
+      "stock": "299",
+      "sumaLotes": "299",
+      "coincide": true
+    },
+    {
+      "kardex": "36",
+      "insumo": 2,
+      "lote": "38",
+      "consumo": "1",
+      "saldoKardex": "199",
+      "stock": "199",
+      "sumaLotes": "199",
+      "coincide": true
+    },
+    {
+      "kardex": "35",
+      "insumo": 1,
+      "lote": "37",
+      "consumo": "150",
+      "saldoKardex": "19850",
+      "stock": "19850",
+      "sumaLotes": "19850",
+      "coincide": true
+    }
+  ]
+}

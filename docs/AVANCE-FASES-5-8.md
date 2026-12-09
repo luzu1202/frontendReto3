@@ -61,3 +61,29 @@ El ajuste se dejó pendiente por su dependencia contable comprobada. No se cambi
 ### Pruebas y evidencias
 
 Build, lint y test terminaron con salida 0, en ese orden. Aprobaron 50 de 50 en Chrome, con las 47 anteriores y tres nuevas para métodos y rutas, identificadores largos y modificadores. La compilación conserva la advertencia de tamaño del bundle. Capturas en [evidencias-fases-5-8](evidencias-fases-5-8/), incluidas vistas móviles. Los servicios loopback 3000, 3001 y 4200 respondieron HTTP 200.
+
+## Cierre de la ronda tras los cambios del supervisor
+
+| Flujo              | Resultado real y conciliación                                                                                                                                                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POS 10             | Se comprobó `CONFIRMADO`, cobrado 0 y saldo USD 7.50. Transiciones a `EN_PREPARACION`, `LISTO` y `ENTREGADO` con HTTP 200. Pago de efectivo ficticio ID 2, HTTP 201, USD 7.50. Saldo final 0. Turno nuevo 4 cerrado con USD 17.50 del sistema y USD 17.50 declarados, incluida la apertura de USD 10.00. |
+| Edición de compras | Borrador 2, OC-aea9aa7c66334323, creado con HTTP 201. PUT HTTP 200 cambió insumo 8 de 1 a 2 unidades y total de USD 1.00 a 2.00. Se conservó como borrador.                                                                                                                                              |
+| Recepción          | Orden 1 recibida con HTTP 201, recepción 2. El lote 55 ingresó 2 unidades del insumo 8 en bodega 1. Kardex 41 y stock 24999.75 → 25001.75.                                                                                                                                                               |
+| Ajuste             | Ajuste negativo 1 y Kardex 42, HTTP 201. El lote 55 pasó de 2 a 1.75 y stock a 25001.50 antes de producir.                                                                                                                                                                                               |
+| Producción y merma | Producto 3, receta 3. Lote terminado 2 con 2 unidades, movimiento 2. Merma de 1 unidad, movimiento 3, saldo terminado 1. Producción y merma devolvieron HTTP 201. El producto 3 no se vendió.                                                                                                            |
+
+Los consumos de producción quedaron en Kardex 43–45. El insumo 8 consumió 526.316 del lote 44 y cerró en 24475.184, que coincide con 24473.434 del lote 44 más 1.75 del lote 55. El insumo 9 quedó en 4940 y el 18 en 9940, tras consumir 60 de cada uno. En los tres casos el stock de bodega 1 coincide con el saldo del último movimiento de Kardex. Se reutilizó el pedido 10 y la orden 1 sin duplicarlos.
+
+### Conciliación contable pendiente de lectura
+
+Las operaciones que antes fallaban dentro de los triggers contables confirmaron su transacción. No se obtuvo una lectura directa de los asientos: el libro diario y detalle de asiento devolvieron HTTP 403 con el rol contable, y la trazabilidad de venta devolvió HTTP 403 con el rol de ventas. Para cerrar la verificación contable, el supervisor puede habilitar únicamente GET del libro diario en el backend local o devolver un extracto de solo lectura por tipo e ID de origen. Contrastar `COBRO_VENTA` para pago 2, `RECEPCION` para el detalle de recepción 2, `AJUSTE_STOCK` para ajuste 1, `PRODUCCION` para movimiento 2, `MERMA_TERMINADA` para movimiento 3 y el costo de venta originado por el POS 10. Verificar estado, cuentas, importes y debe igual a haber.
+
+### Fases 9 a 11
+
+Se extrajo y probó con fixtures la validación de cantidades de nómina, el armado de un asiento balanceado y la validación de borradores de ACL. El frontend usa estas comprobaciones sin habilitar nuevas escrituras. SUPER_ADMIN no se utilizó en el backend.
+
+Los movimientos 35–40 registran las seis salidas de venta vinculadas al POS 10. El detalle de recepción por GET confirmó 2 unidades recibidas; esa proyección no incluye el ID de detalle contable. Los identificadores y saldos conciliados se guardaron en [conciliacion-local.json](evidencias-fases-5-8/conciliacion-local.json).
+
+La instancia web existente en 4200 mostró «Catálogo de solo lectura». La evidencia nueva de esta ronda se obtuvo por la API local y se conservan las capturas de la ronda anterior.
+
+Build, lint y QUnit finalizaron con código 0 en ese orden. Aprobaron 53 de 53 pruebas. En los seis insumos consumidos por el POS 10 también coincidieron stock, suma de lotes y último saldo de Kardex.
