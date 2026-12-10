@@ -1,0 +1,28 @@
+# Navegación administrativa y paridad con el Reto 2
+
+La comparación se hizo con el menú de `admin.html`, su controlador de administración, los controladores por módulo, las vistas de tablas, el modelo REST y los estilos del portal. Ember conserva su sesión, restricciones, cliente REST y formularios existentes. Superadministración ve los seis módulos. Cada administrador de área ve el suyo. Caja de empleados y la tienda mantienen sus rutas.
+
+| Módulo         | Reto 2                                                                                   | Disponible en Ember                                                                                                                                                     | Probado en QA de esta entrega                                                    | Pendiente de paridad                                                                                      |
+| -------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Ventas         | Pedidos, caja, clientes, promociones, facturación, devoluciones, reportes y trazabilidad | Pestañas de turnos, pedidos y catálogo de caja. Formularios de venta, cotización, turnos, estados y pagos existentes.                                                   | Navegación con Ventas y Superadministración, tabla de turnos HTTP 200.           | Gestión específica de clientes, promociones, comprobantes, devoluciones, reportes y trazabilidad.         |
+| Compras        | Proveedores, órdenes, recepción, devoluciones, cuentas por pagar y reportes              | Órdenes, proveedores e insumos. Se conserva el formulario de órdenes, presentaciones, edición, estados y recepción.                                                     | Navegación con Compras y Superadministración, tabla de órdenes HTTP 200.         | Gestión de proveedores y sus asociaciones, devoluciones, créditos, pagos y reportes.                      |
+| Inventarios    | Insumos, lotes, existencias, recetas, productos, Kardex y controles                      | Kardex, terminados y lotes de producción. Se incorporan consultas REST de existencias, lotes de insumos y presentaciones. Se conservan operaciones y CRUD de productos. | Navegación con Inventarios y Superadministración, tabla Kardex HTTP 200.         | Gestión de recetas, reservas, bloqueos, fraccionamientos, reportes y configuración avanzada de productos. |
+| Talento Humano | Personal, cargos, contratos, turnos, horarios, asistencia y nómina                       | Personal, asistencia y nómina. Se incorporan consultas de cargos, contratos y turnos. Se conservan formularios de nómina e historial de asistencia.                     | Navegación con Talento Humano y Superadministración, tabla de personal HTTP 200. | Altas y cambios de personal, cargos, contratos y turnos, horarios y vinculación de cuentas.               |
+| Contabilidad   | Cuentas, periodos, asientos, libros, bancos, gastos e impuestos                          | Plan de cuentas, periodos y formularios existentes de asientos y consultas de libro diario.                                                                             | Navegación con Contabilidad y Superadministración, plan de cuentas HTTP 200.     | Gestión de cuentas y periodos, bancos, conciliación, gastos, impuestos y reportes adicionales.            |
+| Seguridad      | Usuarios, roles, permisos, sesiones, auditoría y eventos                                 | Menús de módulos, usuarios, permisos y actividad. Sección específica de sesiones con tabla y formulario de revocación existente.                                        | Menú exclusivo de Superadministración y opciones HTTP 200.                       | Edición completa de usuarios, roles y permisos, filtros avanzados y exploración de eventos.               |
+
+Las comprobaciones de navegador se ejecutaron contra el QA local. Se verificaron consultas y alcance del menú por rol. Las escrituras administrativas no se repitieron. El CRUD de productos tiene evidencia anterior en el [cierre de entrega](CIERRE-ENTREGA-RETO3.md#crud-real-verificado-en-qa).
+
+## Evidencias visuales
+
+- [Administración en escritorio](evidencias-auditoria-integral/paridad-erp-superadmin.png)
+- [Administración en pantalla de 390 px](evidencias-auditoria-integral/paridad-erp-movil.png)
+
+## Alcance de las comprobaciones QA
+
+- Ventas, Compras, Inventarios, Talento Humano y Contabilidad vieron un solo módulo cada uno. Superadministración recorrió los seis y sus consultas iniciales devolvieron HTTP 200.
+- Existencias, lotes y presentaciones devolvieron HTTP 200 y mostraron tablas al usar el mecanismo de lectura firmada del lanzador QA. En el recorrido estándar, este lanzador devolvió HTTP 403 para las rutas ampliadas.
+- Cargos, contratos y turnos de personal siguen pendientes de verificación de extremo a extremo. El preflight devolvió HTTP 403. La lectura firmada directa confirmó HTTP 403 con «Ruta fuera del alcance QA» para las tres rutas.
+- La consulta de sesiones por usuario en Seguridad devolvió HTTP 200 y mostró una tabla. El flujo de revocación no se ejecutó.
+
+Validación final: lint y build correctos. QUnit aprobó 68 de 68 pruebas, incluidas dos nuevas de navegación y filtrado ACL.
