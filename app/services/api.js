@@ -149,7 +149,11 @@ export default class ApiService extends Service {
         : endpoint === 'GET /admin/seguridad/sesiones'
           ? ['usuario']
           : workspaceReads.get(endpoint);
-    const access = commercialAccess(method, path);
+    const productMutation =
+      (method === 'POST' && path === '/productos') ||
+      (['PUT', 'DELETE'].includes(method) &&
+        /^\/productos\/[1-9]\d{0,9}$/.test(path));
+    const access = productMutation ? 'private' : commercialAccess(method, path);
     if (
       !fixtures &&
       endpoint === 'GET /admin/seguridad/sesiones' &&

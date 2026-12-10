@@ -1,54 +1,48 @@
-# frontend-reto3
+# Brasa Urbana | Reto 3
 
-This README outlines the details of collaborating on this Ember application.
-A short introduction of this app could easily go here.
+Tienda y portal ERP de Brasa Urbana. Ember.js fue asignado por el docente para migrar la interfaz del Reto 2 manteniendo su API REST.
 
-## Prerequisites
+- [Frontend Ember](https://github.com/luzu1202/frontendReto3)
+- [Backend Express](https://github.com/luzu1202/backendFinal)
+- [Aplicación en Vercel](https://frontend-reto3.vercel.app)
+- [API en Render](https://brasa-urbana-backend.onrender.com/api)
+- [Manual de usuario](docs/MANUAL-USUARIO-RETO3.md)
 
-You will need the following things properly installed on your computer.
+## Arquitectura
 
-- [Git](https://git-scm.com/)
-- [Node.js](https://nodejs.org/) (with npm)
-- [Google Chrome](https://google.com/chrome/)
+Ember 7.4 y Vite organizan la interfaz mediante rutas, plantillas GJS, componentes Glimmer y servicios reactivos. Las rutas controlan navegación y acceso. Los componentes administran formularios y estados de interacción. Los servicios separan sesión, permisos, transporte REST y carrito. El dominio usa objetos JavaScript y utilidades de cálculo.
 
-## Installation
+Express enruta solicitudes a controladores y middleware de autenticación, autorización y validación. Prisma persiste datos en PostgreSQL. Funciones, triggers y restricciones participan en la integridad y la contabilización de operaciones. El frontend consume JSON mediante Fetch.
 
-- `git clone <repository-url>` this repository
-- `cd frontend-reto3`
-- `npm install`
+## Desarrollo y pruebas
 
-## Running / Development
+Usa Git, una versión de Node admitida por `package.json`, npm y Chrome para QUnit. Desde el repositorio:
 
-- `npm run start`
-- Visit your app at [http://localhost:4200](http://localhost:4200).
-- Visit your tests at [http://localhost:4200/tests](http://localhost:4200/tests).
+```sh
+npm ci
+npm run start
+npm run lint
+npm run build
+npm test
+```
 
-### Code Generators
+Ejecuta lint, build y test en ese orden. Vite genera `dist/` y QUnit ejecuta sus pruebas con Testem. El catálogo, carrito y navegación tienen pruebas con fixtures aislados. Consulta el informe de auditoría para la evidencia HTTP y PostgreSQL del entorno QA.
 
-Make use of the many generators for code, try `npm exec ember help generate` for more details
+| Variable pública       | Uso                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_BRASA_TRANSPORT` | Modo de transporte. Usa `development` para la API local y `production` para Vercel. El modo fixtures aísla el desarrollo y los tests. |
+| `VITE_BRASA_API_URL`   | URL base explícita. QA usa `http://127.0.0.1:3001/api` y producción usa `https://brasa-urbana-backend.onrender.com/api`.              |
 
-### Running Tests
+Las variables Vite se incorporan al bundle. Guarda credenciales y claves exclusivamente fuera del frontend y del repositorio.
 
-- `npm run test`
+## API, CRUD y seguridad
 
-### Linting
+El catálogo consulta `GET /api/catalogos`, `GET /api/productos` y `GET /api/promociones/vigentes`. La gestión de productos usa POST sobre la colección y PUT o DELETE sobre el ID. DELETE desactiva el registro y la lista pública filtra los productos activos disponibles en web.
 
-- `npm run lint`
-- `npm run lint:fix`
+Sesión valida el JWT contra `/api/auth/me`. El transporte limita orígenes, rutas y métodos. El backend aplica RBAC y ACL. Una sesión inválida produce HTTP 401. Una sesión válida con permisos insuficientes produce HTTP 403. Las contraseñas se procesan con bcrypt en el servidor. Las validaciones Express y el acceso parametrizado mediante Prisma reducen el riesgo de inyección. Las consultas SQL manuales requieren una revisión independiente. CORS controla el acceso desde el navegador según el origen permitido.
 
-### Building
+## Producción y alcance
 
-- `npm exec vite build --mode development` (development)
-- `npm run build` (production)
+Vercel compila con Vite y sirve `dist/`. La reescritura SPA permite abrir rutas Ember directamente. La configuración de CORS debe conservar los orígenes de Vercel y del frontend anterior. Para validar un despliegue compara su commit con el publicado, revisa catálogo y rutas directas y comprueba la consola y Network.
 
-### Deploying
-
-El build Vite escribe en `dist`. El preview aislado usa `VITE_BRASA_TRANSPORT=fixtures`. Consulta [la guía de fase 12](docs/AVANCE-FASE-12.md) para preparar el origen API, CORS y validar la navegación SPA antes de autorizar un despliegue.
-
-## Further Reading / Useful Links
-
-- [ember.js](https://emberjs.com/)
-- [Vite](https://vite.dev)
-- Development Browser Extensions
-  - [ember inspector for chrome](https://chrome.google.com/webstore/detail/ember-inspector/bmdblncegkenkacieihfhpjfppoconhi)
-  - [ember inspector for firefox](https://addons.mozilla.org/en-US/firefox/addon/ember-inspector/)
+El catálogo mantiene una relación de aspecto en las imágenes y deja visible el producto completo. Esta es una mejora de composición visual. La medición de rendimiento se registra por separado. La auditoría HTTP cubre 255 combinaciones. Las operaciones autenticadas restantes y la paridad completa del ERP quedan fuera del cierre académico urgente.

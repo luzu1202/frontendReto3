@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { on } from '@ember/modifier';
+import PurchaseOrderForm from './purchase-order-form';
 import { simulateDraft } from '../utils/simulate-draft';
 import {
   commercialForms,
@@ -108,6 +109,10 @@ export default class CommercialWorkspace extends Component {
   get operation() {
     return this.entries[this.index];
   }
+  get usesPurchaseForm() {
+    return !this.simulated && this.operation?.shape === 'purchase';
+  }
+
   get fields() {
     return this.operation?.fields.map(fieldSpec) || [];
   }
@@ -274,50 +279,54 @@ export default class CommercialWorkspace extends Component {
         </label>
         {{#each this.entries as |entry index|}}
           {{#if (isSelected index this.index)}}
-            <form
-              {{on "submit" this.submit}}
-              {{on "input" this.clearDraft}}
-              {{on "change" this.clearDraft}}
-            >
-              {{#each this.fields key="name" as |field|}}
-                <label class="field">{{field.name}}
-                  {{#if field.choices}}
-                    <select
-                      name={{field.name}}
-                      required={{unless field.optional true}}
-                    >
-                      <option value="">Seleccionar</option>
-                      {{#each field.choices as |choice|}}<option
-                        >{{choice}}</option>{{/each}}
-                    </select>
-                  {{else}}
-                    <input
-                      name={{field.name}}
-                      type={{fieldType field.kind}}
-                      required={{unless field.optional true}}
-                      maxlength="300"
-                    />
-                  {{/if}}
-                </label>
-              {{/each}}
-              {{#unless this.simulated}}
-                <label><input type="checkbox" required />
-                  {{if
-                    this.session.configuration.production
-                    "Confirmo que revisé los datos de esta operación."
-                    "Confirmo que seleccioné registros del flujo de prueba."
-                  }}</label>
-              {{/unless}}
-              <button
-                type="submit"
-                data-test-draft-submit
-                disabled={{if this.busy true this.uncertain}}
-              >{{if
-                  this.simulated
-                  "Validar borrador"
-                  "Ejecutar operación"
-                }}</button>
-            </form>
+            {{#if this.usesPurchaseForm}}
+              <PurchaseOrderForm @method={{entry.method}} />
+            {{else}}
+              <form
+                {{on "submit" this.submit}}
+                {{on "input" this.clearDraft}}
+                {{on "change" this.clearDraft}}
+              >
+                {{#each this.fields key="name" as |field|}}
+                  <label class="field">{{field.name}}
+                    {{#if field.choices}}
+                      <select
+                        name={{field.name}}
+                        required={{unless field.optional true}}
+                      >
+                        <option value="">Seleccionar</option>
+                        {{#each field.choices as |choice|}}<option
+                          >{{choice}}</option>{{/each}}
+                      </select>
+                    {{else}}
+                      <input
+                        name={{field.name}}
+                        type={{fieldType field.kind}}
+                        required={{unless field.optional true}}
+                        maxlength="300"
+                      />
+                    {{/if}}
+                  </label>
+                {{/each}}
+                {{#unless this.simulated}}
+                  <label><input type="checkbox" required />
+                    {{if
+                      this.session.configuration.production
+                      "Confirmo que revisé los datos de esta operación."
+                      "Confirmo que seleccioné registros del flujo de prueba."
+                    }}</label>
+                {{/unless}}
+                <button
+                  type="submit"
+                  data-test-draft-submit
+                  disabled={{if this.busy true this.uncertain}}
+                >{{if
+                    this.simulated
+                    "Validar borrador"
+                    "Ejecutar operación"
+                  }}</button>
+              </form>
+            {{/if}}
           {{/if}}
         {{/each}}
         {{#if this.error}}<p role="alert">{{this.error}}</p>{{/if}}
