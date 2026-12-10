@@ -25,3 +25,15 @@ La captura corresponde a la comprobación local de compras. La demostración del
 ![Catálogo público en Vercel](evidencias-auditoria-integral/entrega-produccion-catalogo.png)
 
 El flujo completo se comprobó con Inventario QA. Consulta el [registro de la prueba y las capturas](CIERRE-ENTREGA-RETO3.md#crud-real-verificado-en-qa) para ver la creación, edición y desactivación.
+
+## Compra y seguimiento
+
+1. Añade productos al carrito y abre la compra. Puedes continuar como invitado o con una cuenta.
+2. Selecciona retiro o domicilio. Para domicilio elige un sector habilitado y completa la dirección. El sistema obtiene la zona correspondiente.
+3. En los combos elige el sabor de cada unidad; puedes repetir sabores. Revisa la cotización antes de confirmar.
+4. Como invitado completa los datos de contacto y selecciona el método de pago. Conserva el código privado de seguimiento y no lo compartas. La confirmación del pedido no equivale a una factura fiscal ni a un pago confirmado.
+5. Si la cotización informa falta de disponibilidad, modifica el carrito o consulta al restaurante. No confirmes repetidamente un pedido si la respuesta es incierta.
+
+## Perfiles y navegación ERP
+
+Superadministración reúne los módulos autorizados. Inventario administra productos y existencias; Compras gestiona proveedores y recepciones según permisos; Ventas gestiona pedidos y caja; Talento Humano consulta y opera sus procesos autorizados; Contabilidad consulta y registra las operaciones habilitadas. Seguridad administra las funciones disponibles para su perfil. Los empleados acceden únicamente a las funciones asignadas. Los formularios intervenidos muestran nombres de referencias y seleccionan la caja o empleado cuando existe una única opción autorizada. La cobertura de funciones avanzadas no es idéntica a la del Reto 2.

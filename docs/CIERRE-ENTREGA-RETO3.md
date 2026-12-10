@@ -49,3 +49,11 @@ Cuenta de Inventario QA (ID 20), Ember local y API en el puerto 3001. Producto Q
 | PostgreSQL local                                                                    | Una fila en `brasa_urbana_erp` con ID 12, `activo=false` y precio `3.50` |
 
 El preflight de escritura encontró el límite del lanzador QA. El navegador de pruebas respondió únicamente a los preflights de los tres escenarios autorizados. Las mutaciones conservaron la firma de QA y el JWT de Inventario y llegaron al backend real. Esta comprobación corresponde al entorno local. La publicación queda pendiente de autorización del supervisor.
+
+## Actualización final: código 565b555
+
+GitHub Actions 48454389074: SUCCESS. Vercel dpl_GDbeduxTcPD5mPshpFTH1TpStYde: READY, producción, mismo SHA. Lint y build locales exit 0; QUnit 73/73. Paquete principal 706,24 kB, gzip 207,49 kB; advertencia de tamaño pendiente.
+
+Render: 26 ajustes positivos simulados, lotes 220-245, ajustes 3-28, stock conciliado y asientos equilibrados. No se modificaron recetas ni productos. Cotizaciones 15/15 individuales y 2 adicionales de Combo Clásico (2 Cola, USD 21,80; 2 Cola + 1 Naranja, USD 32,70): HTTP 200, disponible=true. No se confirmaron pedidos en esta ronda.
+
+Pruebas públicas finales: health, productos, portada y rutas directas de cuenta y administración HTTP 200; JWT ausente e inválido HTTP 401; cantidad negativa HTTP 400; preflight de ambos frontends HTTP 204 con origen autorizado y origen ajeno sin Access-Control-Allow-Origin. El acceso directo HTTP 200 de la SPA no prueba autorización de la interfaz. CRUD y roles autenticados tienen evidencia QA anterior; falta una nueva sesión autenticada de producción. La revisión de seguridad no es una auditoría de penetración.

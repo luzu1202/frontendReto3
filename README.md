@@ -48,3 +48,14 @@ Vercel compila con Vite y sirve `dist/`. La reescritura SPA permite abrir rutas 
 El catálogo mantiene una relación de aspecto en las imágenes y deja visible el producto completo. Esta es una mejora de composición visual. La medición de rendimiento se registra por separado. La auditoría HTTP cubre 255 combinaciones. Las operaciones autenticadas restantes y la paridad completa del ERP quedan fuera del cierre académico urgente.
 
 El CRUD de productos se verificó desde Ember con Inventario QA y PostgreSQL local. Consulta los [resultados HTTP y las evidencias](docs/CIERRE-ENTREGA-RETO3.md#crud-real-verificado-en-qa).
+
+## Verificación final del Reto 3
+
+- Código funcional verificado: 565b555. [CI exitoso](https://github.com/luzu1202/frontendReto3/actions/runs/48454389074) y [Vercel READY](https://vercel.com/puce2/frontend-reto3/GDbeduxTcPD5mPshpFTH1TpStYde).
+- Node 22 en CI; lint, compilación local y QUnit 73/73 sin fallos.
+- Compra pública como invitado o cliente, seguimiento privado y selección de sabor por unidad de combo. Los formularios intervenidos usan referencias legibles y no exigen IDs manuales.
+- Render: 15/15 cotizaciones individuales y dos cotizaciones adicionales de combos, todas HTTP 200 y disponible=true. Inventario simulado: 26 insumos, 26 lotes y ajustes conciliados; productos y recetas sin cambios.
+- Seguridad: A01 control de acceso, A03 inyección y A07 autenticación (clasificación OWASP 2021). JWT ausente e inválido: 401; cantidad negativa: 400; CORS autorizado para ambos frontends y sin autorización para origen ajeno. Bcrypt factor 12, Helmet, Morgan y errores centralizados.
+- Rendimiento: muestra anterior de escritorio con DOMContentLoaded 1027 ms. Compilación final: paquete principal 706,24 kB (207,49 kB gzip); queda advertencia de tamaño. No se afirma una mejora de latencia sin medición comparable.
+- El CRUD persistente, los flujos de invitado y los roles se verificaron en QA; las cotizaciones y comprobaciones HTTP públicas se verificaron en producción. No se realizó una nueva ronda autenticada completa en Vercel ni una auditoría de penetración.
+- [Informe académico](docs/INFORME-ACADEMICO-RETO3.pdf) y [registro de cierre](docs/CIERRE-ENTREGA-RETO3.md).
