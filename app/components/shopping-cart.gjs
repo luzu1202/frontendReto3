@@ -100,7 +100,8 @@ export default class ShoppingCart extends Component {
               {{/each}}
             </ul>
             <aside class="panel cart-total" aria-label="Resumen del carrito">
-              <h2>Resumen</h2>
+              <h2>Resumen</h2><LinkTo @route="checkout" class="button">Continuar
+                con la compra</LinkTo>
               <p>{{this.cart.count}} artículos en el carrito</p>
               <p>Subtotal de disponibles
                 <strong>{{formatMoney this.cart.subtotal}}</strong></p>

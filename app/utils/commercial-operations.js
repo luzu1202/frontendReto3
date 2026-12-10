@@ -25,7 +25,9 @@ export function commercialAccess(method, path) {
     )
   )
     return 'private';
-  if (method === 'POST' && path === '/pedidos/cotizar') return 'private';
+  if (method === 'POST' && ['/pedidos', '/pedidos/cotizar'].includes(path))
+    return 'optional';
+  if (method === 'POST' && path === '/pedidos/seguimiento') return 'public';
   if (
     method === 'POST' &&
     /^\/admin\/(?:nomina\/(?:novedades|borradores|revision|liquidacion|aprobar|pagar|cerrar)|contabilidad\/asientos(?:\/[1-9]\d{0,17}\/(?:aprobar|mayorizar))?)$/.test(

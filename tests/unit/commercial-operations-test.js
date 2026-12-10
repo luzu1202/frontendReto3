@@ -8,7 +8,7 @@ import {
 module('Commercial operations', function () {
   test('only recognizes scoped methods and numeric record paths', function (assert) {
     assert.strictEqual(commercialAccess('GET', '/pedidos/metodos'), 'public');
-    assert.strictEqual(commercialAccess('POST', '/pedidos'), 'private');
+    assert.strictEqual(commercialAccess('POST', '/pedidos'), 'optional');
     assert.strictEqual(
       commercialAccess('PATCH', '/admin/ventas/turnos/1/cerrar'),
       'private',

@@ -8,6 +8,8 @@ export default class Router extends EmberRouter {
 
 Router.map(function () {
   this.route('carrito');
+  this.route('checkout');
+  this.route('seguimiento');
   this.route('login');
   this.route('registro');
   this.route('cambiar-clave');

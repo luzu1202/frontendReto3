@@ -1,0 +1,41 @@
+{
+  "time": "2026-12-10T01:09:36.702Z",
+  "orders": [
+    {
+      "numero_pedido": "000012",
+      "usuario_id": null,
+      "tipo_servicio": "DOMICILIO",
+      "zona_id": 1,
+      "total": "16.50",
+      "invitado": true,
+      "hash_privado": true,
+      "tipo_identificacion": "PASAPORTE",
+      "metodo_id": 1,
+      "base": "brasa_urbana_erp"
+    },
+    {
+      "numero_pedido": "000013",
+      "usuario_id": 29,
+      "tipo_servicio": "RETIRO",
+      "zona_id": null,
+      "total": "7.50",
+      "invitado": false,
+      "hash_privado": null,
+      "tipo_identificacion": null,
+      "metodo_id": null,
+      "base": "brasa_urbana_erp"
+    },
+    {
+      "numero_pedido": "000014",
+      "usuario_id": null,
+      "tipo_servicio": "DOMICILIO",
+      "zona_id": 1,
+      "total": "16.50",
+      "invitado": true,
+      "hash_privado": true,
+      "tipo_identificacion": "PASAPORTE",
+      "metodo_id": 1,
+      "base": "brasa_urbana_erp"
+    }
+  ]
+}

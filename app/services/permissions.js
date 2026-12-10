@@ -89,6 +89,7 @@ export default class PermissionsService extends Service {
 
   landing(requested) {
     if (this.session.passwordChangeRequired) return 'cambiar-clave';
+    if (requested === 'checkout') return requested;
     if (this.canVisit(requested)) return requested;
     if (this.links.length) return this.links[0].route;
     return this.session.active ? 'acceso-denegado' : 'index';

@@ -68,6 +68,45 @@ module('Production API offline', function (hooks) {
     ]);
   });
 
+  test('allows anonymous checkout while protecting account and staff endpoints', async function (assert) {
+    const api = this.owner.lookup('service:api');
+    api.configuration = production;
+    api.transport = (url, options) => {
+      assert.step(
+        url.pathname +
+          ':' +
+          (options.headers.get('Authorization') ?? 'anonymous'),
+      );
+      return Response.json({});
+    };
+    await api.request('/pedidos/cotizar', { method: 'POST', body: {} });
+    await api.request('/pedidos', { method: 'POST', body: {} });
+    await api.request('/pedidos', {
+      method: 'POST',
+      body: {},
+      token: 'fixture-token',
+    });
+    await api.request('/pedidos/seguimiento', {
+      method: 'POST',
+      body: { seguimiento: 'a'.repeat(64) },
+    });
+    await assert.rejects(api.request('/mi-perfil'), /deshabilitada/);
+    await assert.rejects(api.request('/admin/ventas/pedidos'), /deshabilitada/);
+    await assert.rejects(
+      api.request('/pedidos/seguimiento', {
+        method: 'POST',
+        token: 'fixture-token',
+        body: {},
+      }),
+      /deshabilitada/,
+    );
+    assert.verifySteps([
+      '/api/pedidos/cotizar:anonymous',
+      '/api/pedidos:anonymous',
+      '/api/pedidos:Bearer fixture-token',
+      '/api/pedidos/seguimiento:anonymous',
+    ]);
+  });
   test('isolates the JWT and distinguishes 403 from 401', async function (assert) {
     const api = this.owner.lookup('service:api');
     const session = this.owner.lookup('service:session');

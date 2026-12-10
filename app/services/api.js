@@ -167,7 +167,7 @@ export default class ApiService extends Service {
           ? base === PRODUCTION_BASE
           : url.origin === LOCAL_DEVELOPMENT_ORIGIN) &&
         (access
-          ? Boolean(token) === (access === 'private')
+          ? access === 'optional' || Boolean(token) === (access === 'private')
           : workspaceQuery
             ? Boolean(token)
             : OPERATIONAL_ENDPOINTS.has(endpoint) &&
