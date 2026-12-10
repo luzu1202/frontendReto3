@@ -23,3 +23,5 @@
 6. Mostrar README, manual y repositorios. Si queda tiempo, mostrar la compra QA de 10 kg a USD 8/kg con total de USD 80.
 
 La rúbrica está organizada en diez criterios de diez puntos. La calificación corresponde al docente.
+
+La evidencia para persistencia, API REST y frontend está en el [CRUD real de Inventario QA](CIERRE-ENTREGA-RETO3.md#crud-real-verificado-en-qa). Muestra las capturas del producto ID 12 y el resultado PostgreSQL con activo=false.

@@ -46,3 +46,5 @@ Sesión valida el JWT contra `/api/auth/me`. El transporte limita orígenes, rut
 Vercel compila con Vite y sirve `dist/`. La reescritura SPA permite abrir rutas Ember directamente. La configuración de CORS debe conservar los orígenes de Vercel y del frontend anterior. Para validar un despliegue compara su commit con el publicado, revisa catálogo y rutas directas y comprueba la consola y Network.
 
 El catálogo mantiene una relación de aspecto en las imágenes y deja visible el producto completo. Esta es una mejora de composición visual. La medición de rendimiento se registra por separado. La auditoría HTTP cubre 255 combinaciones. Las operaciones autenticadas restantes y la paridad completa del ERP quedan fuera del cierre académico urgente.
+
+El CRUD de productos se verificó desde Ember con Inventario QA y PostgreSQL local. Consulta los [resultados HTTP y las evidencias](docs/CIERRE-ENTREGA-RETO3.md#crud-real-verificado-en-qa).

@@ -23,3 +23,5 @@ La captura corresponde a la comprobación local de compras. La demostración del
 ## Catálogo desplegado
 
 ![Catálogo público en Vercel](evidencias-auditoria-integral/entrega-produccion-catalogo.png)
+
+El flujo completo se comprobó con Inventario QA. Consulta el [registro de la prueba y las capturas](CIERRE-ENTREGA-RETO3.md#crud-real-verificado-en-qa) para ver la creación, edición y desactivación.

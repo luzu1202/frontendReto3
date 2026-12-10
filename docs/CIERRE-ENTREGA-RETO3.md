@@ -34,4 +34,18 @@ La aprobación para publicar debe cubrir los cambios revisados del frontend. El 
 
 ## Navegador local
 
-Con la cuenta QA de Inventario se abrió Administración en Ember y se cargó Gestión de productos. El navegador recibió HTTP 200 para catálogos y productos desde el puerto 3001. Se capturaron el [formulario de creación](evidencias-auditoria-integral/entrega-crud-formulario-qa.png) y el [formulario de edición](evidencias-auditoria-integral/entrega-crud-edicion-qa.png). Esta sesión realizó solamente consultas del catálogo. El caso de escritura y su comprobación SQL dependen de la recarga del manifiesto QA.
+Con la cuenta QA de Inventario se abrió Administración en Ember y se cargó Gestión de productos. El navegador recibió HTTP 200 para catálogos y productos desde el puerto 3001. Se capturaron el [formulario de creación](evidencias-auditoria-integral/entrega-crud-formulario-qa.png) y el [formulario de edición](evidencias-auditoria-integral/entrega-crud-edicion-qa.png). Esta sesión realizó solamente consultas del catálogo. La escritura y la comprobación SQL se completaron en la sesión QA posterior.
+
+## CRUD real verificado en QA
+
+Cuenta de Inventario QA (ID 20), Ember local y API en el puerto 3001. Producto QA 8e9eed40, ID 12 y slug `qa-aud-8e9eed40`.
+
+| Paso                                                                                | Resultado                                                                |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Creación](evidencias-auditoria-integral/entrega-crud-01-creacion-qa.png)           | POST HTTP 201, USD 2,50                                                  |
+| [Listado](evidencias-auditoria-integral/entrega-crud-02-listado-qa.png)             | GET HTTP 200 y fila visible en Ember                                     |
+| [Edición](evidencias-auditoria-integral/entrega-crud-03-edicion-qa.png)             | PUT HTTP 200, USD 3,50 en el listado consultado después                  |
+| [Desactivación](evidencias-auditoria-integral/entrega-crud-04-desactivacion-qa.png) | DELETE HTTP 204, detalle HTTP 404 y ausencia del listado activo          |
+| PostgreSQL local                                                                    | Una fila en `brasa_urbana_erp` con ID 12, `activo=false` y precio `3.50` |
+
+El preflight de escritura encontró el límite del lanzador QA. El navegador de pruebas respondió únicamente a los preflights de los tres escenarios autorizados. Las mutaciones conservaron la firma de QA y el JWT de Inventario y llegaron al backend real. Esta comprobación corresponde al entorno local. La publicación queda pendiente de autorización del supervisor.
