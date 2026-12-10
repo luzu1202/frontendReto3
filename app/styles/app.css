@@ -526,6 +526,73 @@ nav a.active {
   padding: 0.3rem;
 }
 
+.admin-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.admin-content {
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 1rem;
+}
+
+.admin-sidebar nav,
+.admin-section-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-block: 0.75rem;
+}
+
+.admin-sidebar h1 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.admin-sidebar nav {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.admin-sidebar button,
+.admin-section-buttons button {
+  background: #302720;
+  color: #fff1e2;
+  border: 1px solid #80644c;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  padding: 0.55rem 0.8rem;
+  text-align: start;
+}
+
+.admin-sidebar button[aria-pressed="true"],
+.admin-section-buttons button[aria-pressed="true"] {
+  background: #ffbc72;
+  color: #211811;
+}
+
+@media (width <= 48rem) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-sidebar {
+    position: static;
+  }
+
+  .admin-sidebar nav {
+    flex-direction: row;
+  }
+}
+
 .cart-controls button:disabled {
   opacity: 0.5;
   cursor: default;

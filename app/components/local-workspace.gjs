@@ -3,9 +3,11 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { on } from '@ember/modifier';
+import { fn } from '@ember/helper';
 import { modifier } from 'ember-modifier';
 import { workspaces, workspaceRows } from '../utils/local-workspaces';
 
+const isCurrent = (index, selected) => index === selected;
 const initialize = modifier((_element, [start]) => start());
 const columnLabel = (field) => field.split('.').at(-1).replaceAll('_', ' ');
 
@@ -27,8 +29,13 @@ export default class LocalWorkspace extends Component {
       return [];
     const key =
       this.args.area === 'administracion'
-        ? this.session.user.rol
+        ? (this.args.role ?? this.session.user.rol)
         : this.args.area;
+    if (
+      this.args.role &&
+      ![this.args.role, 'SUPER_ADMIN'].includes(this.session.user.rol)
+    )
+      return [];
     return (Object.hasOwn(workspaces, key) ? workspaces[key] : []).filter(
       ({ path }) => !this.permissions.restricted('GET', path),
     );
@@ -110,12 +117,15 @@ export default class LocalWorkspace extends Component {
       if (this.request === request) this.busy = false;
     }
   }
-  @action select(event) {
-    this.index = Number(event.currentTarget.value);
+  @action select(index) {
+    this.index = index;
     this.query = '';
     this.channel = '';
     this.page = 1;
     this.load();
+  }
+  @action selectFromInput(event) {
+    this.select(Number(event.currentTarget.value));
   }
   @action filter(event) {
     this.query = event.currentTarget.value;
@@ -149,13 +159,32 @@ export default class LocalWorkspace extends Component {
       <section class="panel area" {{initialize this.start}}>
         <h1>{{@title}}</h1>
         {{#if this.dataset}}
-          <label class="field">Consulta
-            <select {{on "change" this.select}}>
+          {{#if @sectionButtons}}
+            <nav
+              class="admin-section-buttons"
+              aria-label="Consultas del módulo"
+            >
               {{#each this.datasets as |dataset index|}}
-                <option value={{index}}>{{dataset.name}}</option>
+                <button
+                  type="button"
+                  aria-pressed={{if
+                    (isCurrent index this.index)
+                    "true"
+                    "false"
+                  }}
+                  {{on "click" (fn this.select index)}}
+                >{{dataset.name}}</button>
               {{/each}}
-            </select>
-          </label>
+            </nav>
+          {{else}}
+            <label class="field">Consulta
+              <select {{on "change" this.selectFromInput}}>
+                {{#each this.datasets as |dataset index|}}
+                  <option value={{index}}>{{dataset.name}}</option>
+                {{/each}}
+              </select>
+            </label>
+          {{/if}}
           <form {{on "submit" this.apply}}>
             <label class="field">Buscar
               <input

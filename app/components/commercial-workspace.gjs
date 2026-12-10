@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { on } from '@ember/modifier';
+import { fn } from '@ember/helper';
 import PurchaseOrderForm from './purchase-order-form';
 import { simulateDraft } from '../utils/simulate-draft';
 import {
@@ -84,6 +85,7 @@ export default class CommercialWorkspace extends Component {
   @tracked busy = false;
   @tracked error = '';
   @tracked result = '';
+  @tracked sessionRows = null;
   @tracked draftPreview = '';
   @tracked uncertain = false;
 
@@ -97,14 +99,18 @@ export default class CommercialWorkspace extends Component {
     if (!this.session.active || !this.permissions.canVisit(this.args.area))
       return [];
     const key =
-      this.args.area === 'administracion' ? this.role : this.args.area;
+      this.args.area === 'administracion'
+        ? (this.args.role ?? this.role)
+        : this.args.area;
+    if (this.args.role && ![this.args.role, 'SUPER_ADMIN'].includes(this.role))
+      return [];
     if (!this.session.operational && !this.session.demo) return [];
     return (
       (this.session.demo ? operations[key] : null) ||
       commercialForms[key] ||
       operations[key] ||
       []
-    );
+    ).filter(({ method, path }) => !this.permissions.restricted(method, path));
   }
   get operation() {
     return this.entries[this.index];
@@ -123,8 +129,12 @@ export default class CommercialWorkspace extends Component {
     }
   }
   @action select(event) {
+    this.choose(Number(event.currentTarget.value));
+  }
+  @action choose(index) {
+    this.sessionRows = null;
     this.clearDraft();
-    this.index = Number(event.currentTarget.value);
+    this.index = index;
     this.error = '';
     this.result = '';
   }
@@ -134,6 +144,7 @@ export default class CommercialWorkspace extends Component {
     this.error = '';
     this.result = '';
     this.draftPreview = '';
+    this.sessionRows = null;
     let sent = false;
     try {
       const { path, method, body } = commercialPayload(
@@ -200,7 +211,7 @@ export default class CommercialWorkspace extends Component {
         });
       }
       if (path === '/admin/seguridad/sesiones') {
-        this.draftPreview = JSON.stringify(
+        this.sessionRows =
           data.rows?.map(
             ({ sesion_id, usuario_id, inicio, fin, motivo_fin }) => ({
               sesion_id,
@@ -209,10 +220,7 @@ export default class CommercialWorkspace extends Component {
               fin,
               motivo_fin,
             }),
-          ) ?? [],
-          null,
-          2,
-        );
+          ) ?? [];
       }
       if (
         path.startsWith('/admin/nomina/') ||
@@ -261,23 +269,36 @@ export default class CommercialWorkspace extends Component {
   <template>
     {{#if this.entries.length}}
       <section class="panel area">
-        <h2>{{if
-            this.simulated
-            "Operaciones simuladas"
-            (if
-              this.session.configuration.production
-              "Operaciones"
-              "Operaciones locales"
-            )
-          }}</h2>
-        <label class="field">Operación
-          <select {{on "change" this.select}} disabled={{this.busy}}>
-            {{#each this.entries as |entry index|}}<option
-                value={{index}}
-              >{{entry.title}}</option>{{/each}}
-          </select>
-        </label>
-        {{#each this.entries as |entry index|}}
+        {{#if @sectionButtons}}
+          <h2>{{@title}}</h2>
+          <nav class="admin-section-buttons" aria-label={{@title}}>
+            {{#each this.entries as |entry index|}}
+              <button
+                type="button"
+                disabled={{this.busy}}
+                aria-pressed={{if (isSelected index this.index) "true" "false"}}
+                {{on "click" (fn this.choose index)}}
+              >{{entry.title}}</button>
+            {{/each}}
+          </nav>
+        {{else}}
+          <h2>{{if
+              this.simulated
+              "Operaciones simuladas"
+              (if
+                this.session.configuration.production
+                "Operaciones"
+                "Operaciones locales"
+              )
+            }}</h2>
+          <label class="field">Operación
+            <select {{on "change" this.select}} disabled={{this.busy}}>
+              {{#each this.entries as |entry index|}}<option
+                  value={{index}}
+                >{{entry.title}}</option>{{/each}}
+            </select>
+          </label>
+        {{/if}}{{#each this.entries as |entry index|}}
           {{#if (isSelected index this.index)}}
             {{#if this.usesPurchaseForm}}
               <PurchaseOrderForm @method={{entry.method}} />
@@ -331,6 +352,30 @@ export default class CommercialWorkspace extends Component {
         {{/each}}
         {{#if this.error}}<p role="alert">{{this.error}}</p>{{/if}}
         {{#if this.result}}<p role="status">{{this.result}}</p>{{/if}}
+        {{#if this.sessionRows}}
+          <div class="erp-table-wrap">
+            <table class="erp-table">
+              <caption>Sesiones del usuario consultado</caption>
+              <thead><tr><th scope="col">Sesión</th><th
+                    scope="col"
+                  >Usuario</th><th scope="col">Inicio</th><th
+                    scope="col"
+                  >Fin</th><th scope="col">Motivo de cierre</th></tr></thead>
+              <tbody>
+                {{#each this.sessionRows key="sesion_id" as |row|}}
+                  <tr><td>{{row.sesion_id}}</td><td>{{row.usuario_id}}</td><td
+                    >{{row.inicio}}</td><td>{{if
+                        row.fin
+                        row.fin
+                        "Activa"
+                      }}</td><td>{{row.motivo_fin}}</td></tr>
+                {{else}}
+                  <tr><td colspan="5">No hay sesiones para este usuario.</td></tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+        {{/if}}
         {{#if this.draftPreview}}<details open data-test-draft-preview><summary
             >{{if
                 this.simulated

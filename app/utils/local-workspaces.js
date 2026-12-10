@@ -87,6 +87,24 @@ export const workspaces = {
       page,
     ),
     dataset(
+      'Existencias',
+      '/admin/inventario/resumen',
+      ['insumo.nombre', 'bodega.nombre', 'cantidad'],
+      { key: 'stock' },
+    ),
+    dataset(
+      'Lotes de insumos',
+      '/admin/inventario/resumen',
+      ['lote_id', 'insumo.nombre', 'cantidad_actual', 'fecha_caducidad'],
+      { key: 'lotes' },
+    ),
+    dataset('Presentaciones', '/admin/inventario/presentaciones', [
+      'presentacion_id',
+      'insumo.nombre',
+      'nombre',
+      'factor',
+    ]),
+    dataset(
       'Productos terminados',
       '/admin/inventario/terminados',
       ['producto_id', 'nombre', 'almacenable'],
@@ -116,6 +134,31 @@ export const workspaces = {
       'Asistencia',
       '/admin/talento/asistencia',
       ['asistencia_id', 'fecha', 'estado', 'horas_trabajadas'],
+      page,
+    ),
+    dataset(
+      'Cargos',
+      '/admin/talento/cargo',
+      ['cargo_id', 'nombre', 'area', 'activo'],
+      page,
+    ),
+    dataset(
+      'Contratos',
+      '/admin/talento/contrato',
+      [
+        'contrato_id',
+        'empleado_id',
+        'tipo',
+        'fecha_inicio',
+        'fecha_fin',
+        'horas_semana',
+      ],
+      page,
+    ),
+    dataset(
+      'Turnos de personal',
+      '/admin/talento/turno',
+      ['turno_id', 'nombre', 'hora_inicio', 'hora_fin'],
       page,
     ),
     dataset('Períodos de nómina', '/admin/nomina/periodos', [
