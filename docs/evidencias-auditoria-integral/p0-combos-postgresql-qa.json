@@ -1,0 +1,51 @@
+{
+  "time": "2026-12-10T01:39:17.773Z",
+  "pedidos": [
+    {
+      "numero_pedido": "000015",
+      "notas": "QA MODIFICADORES 1",
+      "total": "10.90",
+      "lineas_combo": [
+        {
+          "sabores": ["Cola"],
+          "cantidad": 1,
+          "producto": "Combo Clásico"
+        }
+      ]
+    },
+    {
+      "numero_pedido": "000016",
+      "notas": "QA MODIFICADORES 2",
+      "total": "21.80",
+      "lineas_combo": [
+        {
+          "sabores": ["Cola"],
+          "cantidad": 1,
+          "producto": "Combo Clásico"
+        },
+        {
+          "sabores": ["Naranja"],
+          "cantidad": 1,
+          "producto": "Combo Clásico"
+        }
+      ]
+    },
+    {
+      "numero_pedido": "000017",
+      "notas": "QA MODIFICADORES 3",
+      "total": "32.70",
+      "lineas_combo": [
+        {
+          "sabores": ["Cola"],
+          "cantidad": 2,
+          "producto": "Combo Clásico"
+        },
+        {
+          "sabores": ["Naranja"],
+          "cantidad": 1,
+          "producto": "Combo Clásico"
+        }
+      ]
+    }
+  ]
+}
