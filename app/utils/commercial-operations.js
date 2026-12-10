@@ -59,7 +59,7 @@ const sale =
 const order =
   'proveedor_id:# insumo_id:# cantidad:decimal costo_unitario:decimal presentacion_id:#? tasa_iva:decimal?';
 const address =
-  'alias:text calle_principal:text calle_secundaria:text? numeracion:text? sector:text? referencia:text? zona_id:#?';
+  'alias:text calle_principal:text calle_secundaria:text? numeracion:text? sector:text referencia:text?';
 export const commercialForms = {
   SUPER_ADMIN: [
     op(
@@ -266,7 +266,11 @@ export function commercialPayload(operation, values) {
   let routeId;
   for (const field of operation.fields) {
     const { name, kind, optional, choices } = fieldSpec(field);
-    const value = String(values.get(name) ?? '').trim();
+    const selected =
+      kind === 'list' && values.getAll
+        ? values.getAll(name).join(',')
+        : values.get(name);
+    const value = String(selected ?? '').trim();
     if (!value && optional) continue;
     if (!value) throw new Error('Completa ' + name);
     const id = /^[1-9]\d{0,17}$/;
@@ -306,6 +310,14 @@ export function commercialPayload(operation, values) {
         : kind === 'list'
           ? value.split(',').map(Number)
           : value;
+  }
+  if (
+    operation.path.startsWith('/mi-perfil/direcciones') &&
+    body.sector?.includes(':')
+  ) {
+    const [zone, ...parts] = body.sector.split(':');
+    body.zona_id = Number(zone);
+    body.sector = parts.join(':');
   }
   if (routeId) path = path.replace(':id', routeId);
   const groups = {

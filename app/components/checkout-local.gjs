@@ -8,8 +8,17 @@ import {
   createTrackingCode,
   rememberTrackingCode,
 } from '../utils/guest-tracking';
+import {
+  checkoutItems,
+  checkoutUnits,
+  optionField,
+} from '../utils/checkout-items';
+import { deliverySectors } from '../utils/delivery-sectors';
 import { formatMoney } from '../utils/catalog-product';
 
+const optionType = (maximum, minimum) =>
+  maximum === 1 && minimum === 1 ? 'radio' : 'checkbox';
+const singleRequired = (minimum, maximum) => minimum === 1 && maximum === 1;
 const dollars = (v) => formatMoney(Math.round(Number(v) * 100));
 export default class CheckoutLocal extends Component {
   @service api;
@@ -39,6 +48,9 @@ export default class CheckoutLocal extends Component {
 
   get enabled() {
     return this.session.operational;
+  }
+  get sectors() {
+    return deliverySectors(this.zones);
   }
   get customer() {
     return !this.useGuest && this.permissions.canVisit('cuenta');
@@ -84,13 +96,13 @@ export default class CheckoutLocal extends Component {
       : this.api.request(path, options);
   }
   get items() {
-    return this.cart.lines.map((line) => ({
-      ...line,
-      groups: (
+    return this.cart.lines.map((line) => {
+      const groups = (
         this.options.find(({ producto_id }) => producto_id === line.id)
-          ?.producto_grupo_modificador || []
-      ).map(({ grupo_modificador }) => grupo_modificador),
-    }));
+          ?.producto_grupo_modificador ?? []
+      ).map(({ grupo_modificador }) => grupo_modificador);
+      return { ...line, groups, units: checkoutUnits(line.quantity, groups) };
+    });
   }
   get canConfirm() {
     return (
@@ -157,21 +169,7 @@ export default class CheckoutLocal extends Component {
         this.items.some((x) => !x.available)
       )
         throw new Error('Revisa los productos disponibles del carrito.');
-      const items = this.items.map((line) => ({
-        producto_id: line.id,
-        cantidad: line.quantity,
-        opciones: line.groups.flatMap((g) => {
-          const selected = form
-            .getAll('option-' + line.id + '-' + g.grupo_id)
-            .map(Number);
-          if (
-            selected.length < g.min_selecciones ||
-            selected.length > g.max_selecciones
-          )
-            throw new Error('Revisa las opciones de ' + g.nombre + '.');
-          return selected;
-        }),
-      }));
+      const items = checkoutItems(this.items, form);
       const body = { tipo_servicio: form.get('tipo_servicio'), items };
       if (form.get('promocion'))
         body.promocion_id = Number(form.get('promocion'));
@@ -195,7 +193,9 @@ export default class CheckoutLocal extends Component {
             .join(' ')
             .slice(0, 250);
         } else {
-          body.zona_id = Number(form.get('zona_id'));
+          body.zona_id = this.sectors.find(
+            ({ key }) => key === form.get('sector'),
+          )?.zoneId;
           body.direccion_entrega = form.get('direccion_entrega').trim();
           const reference = form.get('referencia_entrega').trim();
           if (reference) body.referencia_entrega = reference;
@@ -303,7 +303,8 @@ export default class CheckoutLocal extends Component {
         </section>
       {{else if this.cart.count}}
         <section class="panel area">
-          <h1>Finalizar pedido</h1>
+          <h1>Finalizar pedido</h1><p>La cotización verifica los ingredientes y
+            las unidades disponibles para este pedido.</p>
           <LinkTo @route="carrito">Volver al carrito</LinkTo>
           <LinkTo @route="seguimiento">Consultar pedido de invitado</LinkTo>
           {{#unless this.session.active}}
@@ -344,13 +345,14 @@ export default class CheckoutLocal extends Component {
                     </label>
                   {{/if}}
                   {{#unless this.savedAddress}}
-                    <label class="field">Zona de entrega
-                      <select name="zona_id" required><option
-                          value=""
-                        >Seleccionar</option>
-                        {{#each this.zones key="zona_id" as |zone|}}
-                          <option value={{zone.zona_id}}>{{zone.nombre}}
-                            ({{dollars zone.costo_envio}})</option>
+                    <label class="field">Sector de entrega
+                      <select name="sector" required>
+                        <option value="">Selecciona tu sector</option>
+                        {{#each this.sectors key="key" as |sector|}}
+                          <option value={{sector.key}}>{{sector.name}}
+                            ·
+                            {{sector.zoneName}}
+                            ({{dollars sector.cost}})</option>
                         {{/each}}
                       </select>
                     </label>
@@ -366,22 +368,38 @@ export default class CheckoutLocal extends Component {
                   {{/unless}}
                 {{/if}}
                 {{#each this.items key="id" as |item|}}
-                  {{#each item.groups as |group|}}
-                    <fieldset>
-                      <legend>{{item.product.name}}
-                        ·
-                        {{group.nombre}}
-                        ({{group.min_selecciones}}–{{group.max_selecciones}})</legend>
-                      {{#each group.opcion_modificador as |option|}}
-                        <label><input
-                            type="checkbox"
-                            name="option-{{item.id}}-{{group.grupo_id}}"
-                            value={{option.opcion_id}}
-                          />
-                          {{option.nombre}}
-                          ({{dollars option.precio_adicional}})</label>
-                      {{/each}}
-                    </fieldset>
+                  {{#each item.units as |unit|}}
+                    {{#each item.groups key="grupo_id" as |group|}}
+                      <fieldset>
+                        <legend>{{item.product.name}}
+                          · Unidad
+                          {{unit}}
+                          de
+                          {{item.quantity}}
+                          ·
+                          {{group.nombre}}
+                          ({{group.min_selecciones}}–{{group.max_selecciones}})</legend>
+                        {{#each
+                          group.opcion_modificador key="opcion_id"
+                          as |option|
+                        }}
+                          <label><input
+                              type={{optionType
+                                group.max_selecciones
+                                group.min_selecciones
+                              }}
+                              name={{optionField item.id unit group.grupo_id}}
+                              value={{option.opcion_id}}
+                              required={{singleRequired
+                                group.min_selecciones
+                                group.max_selecciones
+                              }}
+                            />
+                            {{option.nombre}}
+                            ({{dollars option.precio_adicional}})</label>
+                        {{/each}}
+                      </fieldset>
+                    {{/each}}
                   {{/each}}
                 {{/each}}
                 <label class="field">Promoción

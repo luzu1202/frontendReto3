@@ -5,6 +5,18 @@ import { action } from '@ember/object';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 
+function productSlug(name) {
+  const base =
+    name
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 110) || 'producto';
+  return base + '-' + crypto.randomUUID().slice(0, 8);
+}
+
 export default class ProductCrud extends Component {
   @service session;
   @service api;
@@ -74,8 +86,7 @@ export default class ProductCrud extends Component {
     };
     if (!this.selected)
       Object.assign(body, {
-        slug: data.get('slug').trim(),
-        sku: data.get('sku').trim(),
+        slug: productSlug(body.nombre),
         categoria_id: Number(data.get('categoria')),
         impuesto_id: Number(data.get('impuesto')),
         tipo: 'SIMPLE',
@@ -164,17 +175,6 @@ export default class ProductCrud extends Component {
                   value={{this.selected.precio}}
                 /></label>
               {{#unless this.selected}}
-                <label class="field">Referencia solicitada (SKU final
-                  automático)
-                  <input name="sku" required maxlength="20" /></label><label
-                  class="field"
-                >Identificador web
-                  <input
-                    name="slug"
-                    required
-                    maxlength="120"
-                    pattern="[a-z0-9\-]+"
-                  /></label>
                 <label class="field">Categoría
                   <select name="categoria" required>
                     {{#each this.catalogs.categorias as |category|}}<option

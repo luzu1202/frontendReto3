@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { on } from '@ember/modifier';
+import ReferenceSelect from './reference-select';
 import { fn } from '@ember/helper';
 import { purchaseDecimal, purchaseOrder } from '../utils/purchase-order';
 
@@ -104,6 +105,19 @@ export default class PurchaseOrderForm extends Component {
     return (
       this.busy || this.uncertain || !this.confirmed || !this.preview.value
     );
+  }
+
+  get orderReferences() {
+    return {
+      label: 'Orden en borrador',
+      path: '/admin/compras/ordenes',
+      query: { page: 1 },
+      list: 'rows',
+      id: 'orden_id',
+      text: (row) =>
+        [row.numero, row.proveedor?.razon_social].filter(Boolean).join(' · '),
+      filter: (row) => row.estado === 'BORRADOR',
+    };
   }
 
   @action async load() {
@@ -214,14 +228,12 @@ export default class PurchaseOrderForm extends Component {
       <form data-test-purchase-order {{on "submit" this.submit}}>
         <fieldset disabled={{this.busy}}>
           {{#if this.editing}}
-            <label class="field">ID de la orden en borrador
-              <input
-                required
-                inputmode="numeric"
-                value={{this.orderId}}
-                {{on "input" this.setOrder}}
-              />
-            </label>
+            <ReferenceSelect
+              @source={{this.orderReferences}}
+              @name="orden"
+              @required={{true}}
+              @onSelect={{this.setOrder}}
+            />
             <p>La edición reemplaza todos los renglones de la orden.</p>
           {{/if}}
           <label class="field">Proveedor

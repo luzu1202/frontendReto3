@@ -17,6 +17,35 @@ export default class CatalogService extends Service {
   @tracked promotions = [];
   pending = null;
 
+  async checkAvailability(productId) {
+    if (
+      !this.api.configuration().development &&
+      !this.api.configuration().production
+    )
+      return 'Confirma la disponibilidad al cotizar en el entorno operativo.';
+    const options = await this.api.request('/pedidos/opciones');
+    const product = options.find(
+      ({ producto_id }) => producto_id === productId,
+    );
+    if (!product) return 'Este producto no está habilitado para la compra web.';
+    if (
+      product.producto_grupo_modificador?.some(
+        ({ grupo_modificador }) => grupo_modificador.min_selecciones > 0,
+      )
+    )
+      return 'Elige los sabores en el checkout para comprobar la disponibilidad de tu configuración.';
+    const quote = await this.api.request('/pedidos/cotizar', {
+      method: 'POST',
+      body: {
+        tipo_servicio: 'RETIRO',
+        items: [{ producto_id: productId, cantidad: 1, opciones: [] }],
+      },
+    });
+    return quote.disponible === true
+      ? 'Una unidad disponible al momento de consultar. El pedido completo se valida al cotizar.'
+      : 'No se pudo confirmar disponibilidad para una unidad.';
+  }
+
   load() {
     if (this.pending) return this.pending;
     this.pending = this.fetchCatalog().finally(() => {

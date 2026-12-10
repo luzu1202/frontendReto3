@@ -2,10 +2,14 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { on } from '@ember/modifier';
+import { service } from '@ember/service';
 import { formatMoney } from '../utils/catalog-product';
 
 export default class ProductCard extends Component {
+  @service catalog;
   @tracked failedImage = null;
+  @tracked checking = false;
+  @tracked availability = '';
 
   get showImage() {
     return (
@@ -19,6 +23,23 @@ export default class ProductCard extends Component {
   @action markBroken() {
     this.failedImage = this.args.product.image;
   }
+  @action async checkAvailability() {
+    if (this.checking) return;
+    this.checking = true;
+    try {
+      this.availability = await this.catalog.checkAvailability(
+        this.args.product.id,
+      );
+    } catch (error) {
+      this.availability =
+        error.status === 409
+          ? error.message
+          : 'No se pudo verificar la disponibilidad. Intenta de nuevo.';
+    } finally {
+      this.checking = false;
+    }
+  }
+
   @action add() {
     this.args.onAdd(this.args.product);
   }
@@ -61,6 +82,15 @@ export default class ProductCard extends Component {
             >Agregar</button>
           {{/if}}
         </div>
+        {{#unless this.unavailable}}<small>Disponibilidad final al cotizar</small>
+          <button
+            type="button"
+            disabled={{this.checking}}
+            {{on "click" this.checkAvailability}}
+          >Consultar disponibilidad</button>
+          {{#if this.availability}}<p
+              role="status"
+            >{{this.availability}}</p>{{/if}}{{/unless}}
       </div>
     </article>
   </template>

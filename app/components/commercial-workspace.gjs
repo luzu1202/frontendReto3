@@ -5,6 +5,8 @@ import { service } from '@ember/service';
 import { on } from '@ember/modifier';
 import { fn } from '@ember/helper';
 import PurchaseOrderForm from './purchase-order-form';
+import ReferenceSelect from './reference-select';
+import { referenceFor } from '../utils/operation-references';
 import { simulateDraft } from '../utils/simulate-draft';
 import {
   commercialForms,
@@ -59,18 +61,32 @@ const operations = {
 };
 const isSelected = (index, selected) => index === selected;
 const fieldType = (kind) => (kind === 'date' ? 'date' : 'text');
+const labels = {
+  tipo_servicio: 'Servicio',
+  direccion_entrega: 'Dirección de entrega',
+  monto_apertura: 'Monto de apertura',
+  monto_cierre_declarado: 'Efectivo declarado al cierre',
+  codigo_lote: 'Código de lote',
+  fecha_caducidad: 'Fecha de caducidad',
+  calle_principal: 'Calle principal',
+  calle_secundaria: 'Calle secundaria',
+  numeracion: 'Numeración',
+  telefono: 'Teléfono',
+  identificacion: 'Identificación',
+  tipo_identificacion: 'Tipo de identificación',
+  base_imponible_anual: 'Base imponible anual',
+  decimo_13: 'Décimo tercero',
+  decimo_14: 'Décimo cuarto',
+  fondo_reserva: 'Fondo de reserva',
+  glosa: 'Descripción del asiento',
+  obligacion: 'Obligación',
+  codigo: 'Tipo de novedad',
+};
+const fieldLabel = (name) =>
+  labels[name] ??
+  name.charAt(0).toUpperCase() + name.slice(1).replaceAll('_', ' ');
 const identifiers = [
-  'orden_id',
-  'recepcion_id',
-  'turno_caja_id',
-  'pedido_id',
   'numero_pedido',
-  'pago_id',
-  'direccion_id',
-  'merma_id',
-  'lote_id',
-  'lote_producto_id',
-  'movimiento_producto_id',
   'estado',
   'total',
   'descuento',
@@ -82,6 +98,7 @@ export default class CommercialWorkspace extends Component {
   @service session;
   @service permissions;
   @tracked index = 0;
+  @tracked selections = {};
   @tracked busy = false;
   @tracked error = '';
   @tracked result = '';
@@ -120,7 +137,12 @@ export default class CommercialWorkspace extends Component {
   }
 
   get fields() {
-    return this.operation?.fields.map(fieldSpec) || [];
+    return (this.operation?.fields.map(fieldSpec) ?? []).map((field) => ({
+      ...field,
+      source: this.simulated
+        ? null
+        : referenceFor(this.operation, field.name, this.selections),
+    }));
   }
   @action clearDraft() {
     if (this.draftPreview) {
@@ -131,7 +153,13 @@ export default class CommercialWorkspace extends Component {
   @action select(event) {
     this.choose(Number(event.currentTarget.value));
   }
+  @action updateSelection(event) {
+    const { name, value } = event.target;
+    if (name) this.selections = { ...this.selections, [name]: value };
+    this.clearDraft();
+  }
   @action choose(index) {
+    this.selections = {};
     this.sessionRows = null;
     this.clearDraft();
     this.index = index;
@@ -306,28 +334,32 @@ export default class CommercialWorkspace extends Component {
               <form
                 {{on "submit" this.submit}}
                 {{on "input" this.clearDraft}}
-                {{on "change" this.clearDraft}}
+                {{on "change" this.updateSelection}}
               >
                 {{#each this.fields key="name" as |field|}}
-                  <label class="field">{{field.name}}
-                    {{#if field.choices}}
-                      <select
-                        name={{field.name}}
-                        required={{unless field.optional true}}
-                      >
-                        <option value="">Seleccionar</option>
-                        {{#each field.choices as |choice|}}<option
-                          >{{choice}}</option>{{/each}}
-                      </select>
-                    {{else}}
-                      <input
-                        name={{field.name}}
-                        type={{fieldType field.kind}}
-                        required={{unless field.optional true}}
-                        maxlength="300"
-                      />
-                    {{/if}}
-                  </label>
+                  {{#if field.source}}<ReferenceSelect
+                      @source={{field.source}}
+                      @name={{field.name}}
+                      @required={{unless field.optional true}}
+                    />{{else}}<label class="field">{{fieldLabel field.name}}
+                      {{#if field.choices}}
+                        <select
+                          name={{field.name}}
+                          required={{unless field.optional true}}
+                        >
+                          <option value="">Seleccionar</option>
+                          {{#each field.choices as |choice|}}<option
+                            >{{choice}}</option>{{/each}}
+                        </select>
+                      {{else}}
+                        <input
+                          name={{field.name}}
+                          type={{fieldType field.kind}}
+                          required={{unless field.optional true}}
+                          maxlength="300"
+                        />
+                      {{/if}}
+                    </label>{{/if}}
                 {{/each}}
                 {{#unless this.simulated}}
                   <label><input type="checkbox" required />
@@ -344,7 +376,7 @@ export default class CommercialWorkspace extends Component {
                 >{{if
                     this.simulated
                     "Validar borrador"
-                    "Ejecutar operación"
+                    this.operation.title
                   }}</button>
               </form>
             {{/if}}
@@ -356,21 +388,19 @@ export default class CommercialWorkspace extends Component {
           <div class="erp-table-wrap">
             <table class="erp-table">
               <caption>Sesiones del usuario consultado</caption>
-              <thead><tr><th scope="col">Sesión</th><th
+              <thead><tr><th scope="col">Usuario</th><th
                     scope="col"
-                  >Usuario</th><th scope="col">Inicio</th><th
-                    scope="col"
-                  >Fin</th><th scope="col">Motivo de cierre</th></tr></thead>
+                  >Inicio</th><th scope="col">Fin</th><th scope="col">Motivo de
+                    cierre</th></tr></thead>
               <tbody>
                 {{#each this.sessionRows key="sesion_id" as |row|}}
-                  <tr><td>{{row.sesion_id}}</td><td>{{row.usuario_id}}</td><td
-                    >{{row.inicio}}</td><td>{{if
+                  <tr><td>{{row.inicio}}</td><td>{{if
                         row.fin
                         row.fin
                         "Activa"
                       }}</td><td>{{row.motivo_fin}}</td></tr>
                 {{else}}
-                  <tr><td colspan="5">No hay sesiones para este usuario.</td></tr>
+                  <tr><td colspan="3">No hay sesiones para este usuario.</td></tr>
                 {{/each}}
               </tbody>
             </table>

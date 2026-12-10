@@ -43,6 +43,11 @@ export default class LocalWorkspace extends Component {
   get dataset() {
     return this.datasets[this.index];
   }
+  get columns() {
+    return (this.dataset?.fields ?? []).filter(
+      (field) => !field.endsWith('_id'),
+    );
+  }
   get shownRows() {
     const query = this.dataset?.search
       ? ''
@@ -93,7 +98,10 @@ export default class LocalWorkspace extends Component {
         signal: request.signal,
       });
       if (this.request !== request) return;
-      const cells = workspaceRows(dataset, payload);
+      const cells = workspaceRows(
+        { ...dataset, fields: this.columns },
+        payload,
+      );
       const details = dataset.details
         ? workspaceRows({ ...dataset, fields: dataset.details }, payload)
         : [];
@@ -217,7 +225,7 @@ export default class LocalWorkspace extends Component {
             <div class="erp-table-wrap">
               <table class="erp-table">
                 <caption>{{this.dataset.name}}</caption>
-                <thead><tr>{{#each this.dataset.fields as |field|}}<th
+                <thead><tr>{{#each this.columns as |field|}}<th
                         scope="col"
                       >{{columnLabel field}}</th>{{/each}}{{#if
                       this.dataset.details

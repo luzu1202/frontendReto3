@@ -55,8 +55,6 @@ module('Product CRUD interface', function (hooks) {
       await click('[data-test-product-crud] > button');
       await fillIn('[name=nombre]', 'Producto QA');
       await fillIn('[name=precio]', '2.5');
-      await fillIn('[name=sku]', 'QA-AUD-DEMO');
-      await fillIn('[name=slug]', 'qa-aud-demo');
       await click('button[type=submit]');
       await waitUntil(() =>
         document
