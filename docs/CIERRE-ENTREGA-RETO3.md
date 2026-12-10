@@ -31,3 +31,7 @@ La aprobación para publicar debe cubrir los cambios revisados del frontend. El 
 - QUnit: 66 aprobadas de 66, sin omisiones. La regresión del CRUD usa dobles de servicio.
 - DevTools en Vercel: 15 tarjetas, 10 recursos y DOMContentLoaded de 1.027 ms en una navegación de escritorio. La muestra registró cero errores y no presentó desbordamiento horizontal. Catálogos, productos y promociones de Render respondieron 200. La navegación directa a administración redirigió a login sin sesión. La medición corresponde a una muestra de escritorio.
 - Evidencia: [catálogo en Vercel](evidencias-auditoria-integral/entrega-produccion-catalogo.png).
+
+## Navegador local
+
+Con la cuenta QA de Inventario se abrió Administración en Ember y se cargó Gestión de productos. El navegador recibió HTTP 200 para catálogos y productos desde el puerto 3001. Se capturaron el [formulario de creación](evidencias-auditoria-integral/entrega-crud-formulario-qa.png) y el [formulario de edición](evidencias-auditoria-integral/entrega-crud-edicion-qa.png). Esta sesión realizó solamente consultas del catálogo. El caso de escritura y su comprobación SQL dependen de la recarga del manifiesto QA.
